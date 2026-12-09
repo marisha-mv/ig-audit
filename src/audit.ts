@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { CHECKS, CHECK_IDS, type CheckId } from "./checks.js";
 import type { Profile } from "./instagram.js";
 
@@ -115,6 +116,14 @@ export function finalScore(r: AuditResult) {
 
 export async function runAudit(o: { handle: string; niche: string; tone: Tone; profile: Profile | null; images: Image[]; imageNote: string }): Promise<AuditResult> {
   if (process.env.MOCK_AI === "1") return mock(o.handle);
+  // Local QA only: hand-run audits (same prompt) stored as fixtures/<handle>.json, validated + scored like a real reply.
+  if (process.env.AUDIT_FIXTURES === "1") {
+    try {
+      const raw = readFileSync(`fixtures/${o.handle}.json`, "utf8");
+      const r = validate(raw); if (!r) throw new Error("fixture failed validation");
+      r.score = finalScore(r); return r;
+    } catch (e: any) { if (e?.code !== "ENOENT") throw e; }
+  }
   const prompt = buildPrompt(o);
   let raw = await callClaude(prompt, o.images);
   let r = validate(raw);

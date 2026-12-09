@@ -1,0 +1,17 @@
+{"score": 46,
+ "headline": "Great hooks, but nobody can tell what you'd help them with",
+ "summary": "Your Hyrox journey is honest and gets people talking, like the 29 comments on \"What identity are you feeding?\". But your bio talks about business systems while your posts are all fitness, so a new visitor doesn't know what to follow you for.",
+ "checks": [
+  {"id": "bio", "score": 4, "verdict": "\"Head of @mindvalley Academy, building systems that grow businesses\" says what you do, not who you help, and \"Hyrox in 53 days\" is out of date since you race in 5."},
+  {"id": "name", "score": 2, "verdict": "Your name field is just \"Jaideep Chagger\", so nobody searching \"Hyrox\" or \"fitness after 40\" will find you."},
+  {"id": "link", "score": 3, "verdict": "Your link goes to jaideepchagger.com, a homepage, not one free thing that gets you their email."},
+  {"id": "highlights", "score": null, "verdict": "We couldn't see your highlights. Add a screenshot of your profile top to score this."},
+  {"id": "grid", "score": 7, "verdict": "One clear theme, the countdown to your first Hyrox, with bold covers like \"HYROX STATIONS RANKED BY PAIN.\", but nothing yet links it to what you offer."},
+  {"id": "hooks", "score": 8, "verdict": "Openers like \"What identity are you feeding?\" and \"Why I do things I'm not ready for\" stop the scroll, and your best one drew 2,344 views."},
+  {"id": "cta", "score": 5, "verdict": "You ask for comments (\"Drop the number 👇\") but often add a second ask (\"and send this to...\"), and nothing invites a DM or sign-up."},
+  {"id": "proof", "score": 3, "verdict": "You share your own wins (\"7 new personal bests\") but there's no sign anyone else got a result with your help."}
+ ],
+ "fix": {"id": "bio",
+  "before": "Run your life like your best project. Head of @mindvalley Academy, building systems that grow businesses. Hyrox in 53 days, from zero ↓",
+  "after": "Overweight, gout, couldn't run 100 m → racing my first Hyrox.\nI help [busy professionals over 40] get fit like it's their biggest project.\nFree [training plan] ↓",
+  "why": "Your posts already tell a strong comeback story, so your bio should name who it's for and give them one reason to tap your link."}}

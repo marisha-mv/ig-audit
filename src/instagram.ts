@@ -11,6 +11,7 @@ export interface Post {
   caption: string;
   mediaType: string;
   mediaUrl: string | null;
+  thumbnailUrl: string | null;
   permalink: string;
   timestamp: string;
   likes: number;
@@ -56,8 +57,8 @@ async function slot<T>(fn: () => Promise<T>): Promise<T> {
   try { return await fn(); } finally { inFlight--; waiters.shift()?.(); }
 }
 
-const MEDIA_FIELDS_FULL = "caption,media_type,media_url,permalink,timestamp,like_count,comments_count,view_count";
-const MEDIA_FIELDS_SAFE = "caption,media_type,media_url,permalink,timestamp,like_count,comments_count";
+const MEDIA_FIELDS_FULL = "caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count,view_count";
+const MEDIA_FIELDS_SAFE = "caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count";
 
 async function call(handle: string, mediaFields: string) {
   const fields = `business_discovery.username(${handle}){username,name,biography,website,followers_count,media_count,media.limit(12){${mediaFields}}}`;
@@ -85,6 +86,7 @@ export async function lookupHandle(handle: string): Promise<LookupResult> {
         caption: m.caption || "",
         mediaType: m.media_type,
         mediaUrl: m.media_url || null,
+        thumbnailUrl: m.thumbnail_url || null,
         permalink: m.permalink,
         timestamp: m.timestamp,
         likes: m.like_count ?? 0,
@@ -134,7 +136,8 @@ export function followerBracket(n: number | null | undefined): string {
 // Fetch up to 9 grid images server-side and return base64 (IG CDN URLs may not be
 // fetchable by the model provider, and they expire).
 export async function fetchGridImages(posts: Post[], max = 9): Promise<{ media_type: string; data: string }[]> {
-  const urls = posts.filter((p) => p.mediaUrl && p.mediaType !== "VIDEO").slice(0, max).map((p) => p.mediaUrl!);
+  // Videos/Reels: use the cover thumbnail (media_url is an mp4). Most creator grids are mostly Reels.
+  const urls = posts.map((p) => (p.mediaType === "VIDEO" ? p.thumbnailUrl : p.mediaUrl)).filter(Boolean).slice(0, max) as string[];
   const out = await Promise.all(urls.map(async (u) => {
     try {
       const r = await fetch(u, { signal: AbortSignal.timeout(6_000) });
