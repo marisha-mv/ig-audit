@@ -39,7 +39,7 @@ function lowestCheck(result: any) {
 // Friendly copy only. Raw errors never reach the page.
 const FRIENDLY: Record<string, string> = {
   not_configured: "Add three quick screenshots and we'll audit them instead.",
-  not_found_or_personal: "We couldn't open that account automatically (it may be private or a personal account). Add three quick screenshots and we'll audit them instead.",
+  not_found_or_personal: "We couldn't open that one. We can only read Business or Creator accounts (you can switch for free in Instagram settings), so check the spelling, or add a few screenshots instead.",
   rate_limited: "Lots of people are getting audited right now. Add three quick screenshots and we'll do yours straight away.",
   error: "We couldn't open that account automatically. Add three quick screenshots and we'll audit them instead.",
 };
@@ -56,7 +56,7 @@ app.post("/api/lookup", async (c) => {
   if (!profile) {
     const lk = await lookupHandle(handle);
     if (!lk.ok) {
-      track("lookup_fallback", { sid: clip(b.sid, 64), ref: clip(b.ref, 80) || null, props: { reason: lk.reason, detail: lk.detail, step: "lookup" } });
+      track("lookup_fallback", { sid: clip(b.sid, 64), ref: clip(b.ref, 80) || null, props: { handle, reason: lk.reason, detail: lk.detail, step: "lookup" } });
       return c.json({ needScreenshots: true, message: FRIENDLY[lk.reason] || FRIENDLY.error });
     }
     profile = lk.profile;
@@ -199,6 +199,7 @@ app.get("/api/report/:id", (c) => {
   if (!rep || rep.status === "failed" || (rep.status === "pending" && Date.now() - rep.updatedAt > 120_000)) { generateReport(a.id); rep = { status: "pending", body: null, updatedAt: Date.now() }; }
   return c.json({
     handle: a.handle, score: a.score, tone: a.tone, result: a.result,
+    avatar: (() => { const p = a.handle ? getCachedLookup(a.handle) : null; return p ? publicProfile(p).avatar : null; })(),
     checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })),
     report: { status: rep.status, body: rep.status === "ready" ? rep.body : null },
     vipUrl: process.env.VIP_CHECKOUT_URL || null,
