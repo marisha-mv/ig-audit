@@ -1,0 +1,308 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Free Instagram Audit | Mindvalley</title>
+<meta name="description" content="Find out why your Instagram isn't turning followers into clients. A free score out of 100, eight checks and one fix you can paste in today.">
+<meta property="og:title" content="What does your Instagram score out of 100?">
+<meta property="og:description" content="A free audit from the Mindvalley Social Media Summit. Eight checks, one free fix.">
+<meta property="og:image" content="/hero.webp">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0f131a;--mute:#5b6270;--line:#e7e5ee;--card:#f7f6fb;--p1:#9b37f2;--p2:#7a12d4;--o1:#ff931f;--o2:#ed6325;--ok:#1f9d6b;--warn:#f2a13a;--bad:#e5484d;--sky:radial-gradient(120% 120% at 100% 100%,rgba(231,173,157,.85) 0%,rgba(231,173,157,0) 55%),linear-gradient(157deg,#728aa4 0%,#8f93a8 55%,#b9a6ad 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Google Sans Flex","Google Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;letter-spacing:-.5px;line-height:1.08;text-wrap:balance;margin:0}
+.band{padding:clamp(32px,5vw,72px) max(5vw,16px)}.wrap{max-width:1160px;margin:0 auto}
+button,input{font:inherit}button{cursor:pointer}:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+[hidden]{display:none!important}
+.cta{display:inline-flex;align-items:center;justify-content:center;gap:10px;min-height:54px;padding:0 28px;border:0;border-radius:9999px;background:linear-gradient(var(--o1),var(--o2));color:#fff;font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);transition:transform .15s,filter .15s}
+.cta:hover{filter:brightness(1.05);transform:translateY(-1px)}.cta:disabled{opacity:.7;cursor:default;transform:none}
+.spin{width:18px;height:18px;border-radius:50%;border:2.5px solid rgba(255,255,255,.4);border-top-color:#fff;animation:sp .8s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:#fff;border-bottom:1px solid var(--line)}
+header svg{height:22px;width:auto;display:block}
+header span{font-size:14px;font-weight:600;color:var(--p2);border:1.5px solid var(--p2);border-radius:9999px;padding:6px 14px;white-space:nowrap}
+@media(max-width:480px){header span{display:none}}
+
+.hero{background:#4a86c9 url("hero.webp") center/cover no-repeat;color:#fff;position:relative}
+.hero::before{content:"";position:absolute;inset:0;background:linear-gradient(90deg,rgba(15,30,60,.45),rgba(15,30,60,.1) 60%,transparent)}
+.hero .wrap{position:relative;display:grid;grid-template-columns:minmax(0,1fr) minmax(0,460px);gap:clamp(24px,4vw,56px);align-items:start}
+.hero h1{font-size:clamp(34px,5vw,52px);text-shadow:0 1px 18px rgba(0,0,0,.18)}
+.hero .stat{font-size:19px;font-weight:600;margin:18px 0 8px}
+.hero .lede{font-size:17px;max-width:46ch;opacity:.95;margin:0 0 22px}
+.inc{background:rgba(20,26,40,.42);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-radius:20px;padding:20px 22px;max-width:520px}
+.inc p{margin:0 0 10px;font-weight:600}
+.inc ul{list-style:none;margin:0;padding:0;display:grid;gap:12px}
+.inc li{display:grid;grid-template-columns:24px 1fr;gap:12px;font-size:15px}
+.inc li::before{content:"";width:22px;height:22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%237a12d4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat;margin-top:1px}
+.inc b{font-weight:600}
+.card{background:#fff;color:var(--ink);border-radius:24px;padding:clamp(18px,3vw,26px);box-shadow:0 24px 60px -20px rgba(10,20,50,.45);display:grid;gap:16px}
+.card h2{font-size:22px}
+label.f{display:grid;gap:6px;font-weight:600;font-size:14px}
+label.f em{font-style:normal;font-weight:400;color:var(--mute)}
+.in{height:50px;border:1.5px solid var(--line);border-radius:14px;padding:0 16px;background:#fff;color:var(--ink);font-size:16px;width:100%}
+.in:focus{border-color:var(--p1);outline:none;box-shadow:0 0 0 3px rgba(155,55,242,.18)}
+.fallback{display:grid;gap:10px;border-radius:16px;background:#f7f2fd;padding:14px}
+.fallback p{margin:0;font-size:14px;color:var(--ink)}
+.shots{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:10px}
+.shot{position:relative;aspect-ratio:9/13;border:1.5px dashed #cfc9e0;border-radius:16px;display:grid;place-items:center;text-align:center;font-size:12px;color:var(--mute);padding:8px;overflow:hidden;background:#fff;transition:border-color .15s}
+.shot:hover{border-color:var(--p1)}
+.shot input{position:absolute;inset:0;opacity:0;cursor:pointer;z-index:2}
+.shot img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.shot b{display:block;color:var(--ink);font-size:13px;font-weight:600;margin:6px 0 2px}
+.shot .plus{width:30px;height:30px;border-radius:50%;margin:0 auto;background:linear-gradient(var(--p1),var(--p2));color:#fff;display:grid;place-items:center;font-size:20px;line-height:1}
+.shot.req::after{content:"Needed";position:absolute;top:6px;left:6px;font-size:10px;font-weight:600;background:var(--p2);color:#fff;border-radius:9999px;padding:1px 7px}
+.shot.has::after{display:none}
+.link{background:none;border:0;padding:0;color:var(--p2);font-weight:600;font-size:14px;text-decoration:underline;text-underline-offset:3px;justify-self:center}
+.seg{display:flex;padding:4px;border:1.5px solid var(--line);border-radius:9999px;gap:4px}
+.seg button{flex:1;min-height:42px;border:0;border-radius:9999px;background:transparent;color:var(--ink);font-weight:600;font-size:15px}
+.seg button[aria-pressed=true]{background:linear-gradient(var(--p1),var(--p2));color:#fff}
+.msg{font-size:14px;color:var(--mute);min-height:1.4em;text-align:center}
+.msg.err{color:var(--bad)}
+.safe{display:flex;gap:6px;align-items:center;justify-content:center;font-size:13px;color:var(--mute)}
+@media(max-width:860px){.hero .wrap{grid-template-columns:1fr}.inc{display:none}.hero .lede{margin-bottom:0}}
+
+.res .wrap{display:grid;grid-template-columns:minmax(0,320px) minmax(0,1fr);gap:clamp(24px,4vw,64px);align-items:center}
+.dial{position:relative;width:min(300px,72vw);aspect-ratio:1;margin:0 auto}
+.dial svg{width:100%;height:100%;transform:rotate(-90deg)}
+.dial .n{position:absolute;inset:0;display:grid;place-content:center;text-align:center}
+.dial .n b{font-size:clamp(68px,10vw,96px);font-weight:600;line-height:1;letter-spacing:-2px;color:var(--p2)}
+.dial .n span{font-size:15px;color:var(--mute)}
+.who{display:inline-block;font-weight:600;color:var(--p2);background:#f3e9fd;border-radius:9999px;padding:4px 14px;margin-bottom:14px}
+.res h2{font-size:clamp(28px,4vw,44px)}
+.res p{font-size:18px;color:var(--mute);max-width:56ch}
+.share{margin-top:20px;display:flex;gap:10px;flex-wrap:wrap}
+.ghost{min-height:48px;padding:0 22px;border-radius:9999px;border:1.5px solid var(--ink);background:#fff;color:var(--ink);font-weight:600}
+@media(max-width:760px){.res .wrap{grid-template-columns:1fr;text-align:center}.res p{margin-inline:auto}.share{justify-content:center}}
+
+.fixband{background:var(--sky);color:#fff}
+.fix{background:#fff;color:var(--ink);border-radius:24px;padding:clamp(20px,3vw,32px);box-shadow:0 24px 60px -24px rgba(10,20,50,.4)}
+.fix .tag{display:inline-block;background:linear-gradient(var(--p1),var(--p2));color:#fff;font-weight:600;font-size:13px;border-radius:9999px;padding:4px 12px;margin-bottom:12px}
+.fix h3{font-size:clamp(24px,3vw,30px);margin-bottom:8px}
+.fix p{color:var(--mute);margin:0}
+.ba{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin-top:18px}
+.ba>div{border-radius:16px;padding:16px 18px;background:var(--card);white-space:pre-line;overflow-wrap:anywhere}
+.ba>div:last-child{background:#effaf5;border:1.5px solid #b9e6d2}
+.ba small{display:block;font-weight:600;font-size:13px;margin-bottom:6px;color:var(--mute)}
+.ba>div:last-child small{color:var(--ok)}
+.copyfix{margin-top:12px;min-height:40px;padding:0 18px;border-radius:9999px;border:1.5px solid var(--ok);background:#fff;color:var(--ok);font-weight:600;font-size:14px}
+.fixband h2{font-size:clamp(26px,3.4vw,34px);margin-bottom:18px}
+@media(max-width:600px){.ba{grid-template-columns:1fr}}
+
+.ck{display:grid;grid-template-columns:minmax(0,1fr) 140px;gap:6px 24px;padding:22px 0;border-bottom:1px solid var(--line)}
+.ck h3{font-size:20px}
+.ck .v{color:var(--mute);font-size:16px;margin-top:4px}
+.ck .meter{align-self:center}
+.ck .bar{height:10px;border-radius:9999px;background:#efeaf7;overflow:hidden}
+.ck .bar i{display:block;height:100%;border-radius:9999px}
+.ck .s{font-weight:600;font-size:15px;text-align:right;margin-bottom:6px;white-space:nowrap}
+.ck .sum{grid-column:1/-1;display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute);margin-top:6px}
+.ck .sum b{color:var(--ink);font-weight:600}
+.ck.nc h3,.ck.nc .s{color:var(--mute)}
+.clip{display:inline-flex;align-items:center;gap:8px;border-radius:9999px;padding:6px 14px 6px 8px;background:#f3e9fd;color:var(--p2);font-weight:600;font-size:13px;text-decoration:none}
+.clip i{width:22px;height:22px;border-radius:50%;background:linear-gradient(var(--p1),var(--p2));display:grid;place-items:center}
+.clip i::before{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+.freed{color:var(--ok)!important}
+@media(max-width:600px){.ck{grid-template-columns:1fr 90px}}
+
+.gate{background:linear-gradient(#fcfaf5,#fff)}
+.gate .wrap{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,440px);gap:clamp(24px,4vw,56px);align-items:center}
+.gate h2{font-size:clamp(28px,4vw,42px)}
+.gate p{color:var(--mute);font-size:18px}
+.gate form,.done{background:#fff;border-radius:24px;padding:24px;box-shadow:0 20px 50px -24px rgba(10,20,50,.3);display:grid;gap:12px}
+.done h3{font-size:24px}.done p{margin:0;font-size:16px}
+.vip{border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px}
+.vip b{font-weight:600}
+@media(max-width:760px){.gate .wrap{grid-template-columns:1fr}}
+footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+
+<header>
+  <a href="https://www.mindvalley.com/" aria-label="Mindvalley"><svg viewBox="0 0 154 24" role="img" aria-hidden="true"><g fill="#7a12d4"><path d="M3.311 5.507v13.007H0V.376h3.216l5.605 7.161L14.566.4h3.098v18.114h-3.311V5.437l-5.415 6.599h-.384L3.311 5.507zm26.85 13.007h-3.5V4.918h2.956l.307 2.837c.852-1.939 2.601-3.216 5.203-3.216 3.688 0 5.722 2.341 5.722 5.983v7.992h-3.5v-7.14c0-2.43-.852-3.926-3.358-3.926-2.625 0-3.836 1.632-3.836 4.397l.005 6.668zm24.67-2.742c-.85 1.893-2.624 3.069-5.321 3.069-3.83 0-6.573-2.27-6.573-7.046v-.189c0-4.541 2.671-7.047 6.691-7.047 2.389 0 4.115.969 5.06 2.648V.4h3.382v18.114h-2.936l-.304-2.743zm-.027-3.991v-.142c0-2.625-1.584-4.257-4.162-4.257-2.79 0-4.368 1.584-4.368 4.257v.166c0 2.79 1.672 4.138 4.273 4.138 2.72-.005 4.257-1.542 4.257-4.162zm11.005 6.733L59.661 4.918h3.708l4.092 9.767 4.233-9.767h3.759L69 18.514h-3.192zm26.565.001V.4h3.477v18.114h-3.477zm6.213 0V.4h3.477v18.114h-3.477zm13.274.402c-5.272 0-7.613-2.743-7.613-6.905V11.8c0-4.209 2.837-7.26 7.779-7.26 5.06 0 7.566 3.098 7.566 7v1.442h-11.982c.331 2.057 1.773 3.146 4.444 3.146 1.963 0 3.051-.568 3.595-1.632h3.784c-1.089 2.979-3.665 4.422-7.573 4.422zm-4.208-8.537h8.517c-.307-2.057-1.608-3.144-4.067-3.144-2.53 0-4.019 1.158-4.445 3.144h-.005zM120.591 24v-3.002h1.726c2.034 0 2.648-.52 3.547-2.27l.331-.71-6.337-13.1h3.736l4.186 9.104.142.543.164-.52 4.14-9.127h3.687l-6.88 14.407c-1.986 4.092-2.861 4.681-6.811 4.681L120.591 24zM22.214 5.132c-.612.016-1.223-.059-1.813-.223v13.605h3.547V4.898a5.68 5.68 0 0 1-1.734.234zm.019-1.454c1.252 0 1.928-.458 1.928-1.829C24.161.537 23.505 0 22.233 0h.006c-1.279 0-1.928.537-1.928 1.849 0 1.371.675 1.829 1.928 1.829h-.006zM135.756.355l1.847.219 2.631.501c.821.202 1.686.419 2.43.832 1.296.719 1.56 2.222 1.56 3.592v2.784c-5.913-3.023-8.468-7.928-8.468-7.928zm17.992 0L151.9.573l-2.63.501c-.821.202-1.686.419-2.43.832-1.298.719-1.56 2.222-1.56 3.592v2.784c5.913-3.023 8.468-7.928 8.468-7.928zM86.687 15.76c-.992 1.918-3.097 3.309-6.337 3.309-3.263 0-4.987-1.371-4.987-3.735 0-1.534.662-2.696 1.918-3.382 1.253-.708 2.359-.884 5.638-1.279l3.609-.334V9.115c0-1.040-.827-1.821-3.263-1.821-2.72 0-3.784.895-3.926 2.557h-3.575c.307-3.288 2.86-5.156 7.259-5.156 4.753 0 6.833 1.584 6.833 5.084v8.891h-2.813l-.355-2.912zm-.173-3.258l-3.019.302c-2.034.213-2.932.384-3.571.757-.591.354-.932.767-.932 1.38v.024c0 .994 1.014 1.534 2.469 1.528 3.027-.024 5.053-2.004 5.053-3.991z"/></g></svg></a>
+  <span>Social Media Summit · January</span>
+</header>
+
+<section class="band hero"><div class="wrap">
+  <div>
+    <h1>Find out why your Instagram isn't turning followers into clients.</h1>
+    <p class="stat">Free audit. 8 checks. About 30 seconds.</p>
+    <p class="lede">Type your handle. You get a score out of 100, what's holding you back, and one fix you can paste in today. The rest is taught live at the Mindvalley Social Media Summit in January.</p>
+    <div class="inc">
+      <p>What you get in your audit</p>
+      <ul>
+        <li><span><b>A score out of 100.</b> Based on the eight things that decide whether people follow, trust and buy.</span></li>
+        <li><span><b>Proof from your own profile.</b> We quote your bio and captions so you see exactly what to change.</span></li>
+        <li><span><b>One free fix, written for you.</b> Your current text, and a better version to paste in.</span></li>
+        <li><span><b>Where to fix the rest.</b> The Summit session that covers each problem.</span></li>
+      </ul>
+    </div>
+  </div>
+  <form class="card" id="form" novalidate>
+    <h2>Audit my Instagram</h2>
+    <label class="f">Your Instagram handle
+      <input class="in" id="handle" placeholder="@yourname" autocomplete="off" autocapitalize="off" spellcheck="false" inputmode="text">
+    </label>
+    <label class="f">What do you do? <em>Optional, makes it sharper</em>
+      <input class="in" id="niche" maxlength="120" placeholder="e.g. Business coach for new mums">
+    </label>
+    <div class="fallback" id="fallback" hidden>
+      <p id="fbmsg">Add three quick screenshots and we'll audit them instead.</p>
+      <div class="shots" id="shots"></div>
+    </div>
+    <div>
+      <div style="font-weight:600;font-size:14px;margin-bottom:8px">How honest should we be?</div>
+      <div class="seg" id="mode">
+        <button type="button" data-m="kind" aria-pressed="true">Honest but kind</button>
+        <button type="button" data-m="roast" aria-pressed="false">Roast me</button>
+      </div>
+    </div>
+    <button class="cta" id="go" type="submit">Get my free audit</button>
+    <div class="msg" id="msg" role="status" aria-live="polite"></div>
+    <button type="button" class="link" id="useShots">Private or personal account? Use screenshots</button>
+    <div class="safe"><svg width="14" height="14" viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="none" stroke="currentColor" stroke-width="2"/></svg>Free. No sign-up needed to see your score.</div>
+  </form>
+</div></section>
+
+<div id="out" hidden>
+<section class="band res"><div class="wrap">
+  <div class="dial"><svg viewBox="0 0 120 120" aria-hidden="true"><defs><linearGradient id="g" x1="0" x2="1"><stop offset="0" stop-color="#9b37f2"/><stop offset="1" stop-color="#7a12d4"/></linearGradient></defs><circle cx="60" cy="60" r="52" fill="none" stroke="#efeaf7" stroke-width="11"/><circle id="arc" cx="60" cy="60" r="52" fill="none" stroke="url(#g)" stroke-width="11" stroke-linecap="round" stroke-dasharray="0 999" style="transition:stroke-dasharray 1.2s ease"/></svg><div class="n"><b id="score">0</b><span>out of 100</span></div></div>
+  <div><span class="who" id="who"></span><h2 id="headline"></h2><p id="summary"></p>
+    <div class="share"><button type="button" class="cta" id="copy">Copy my score to share</button><button type="button" class="ghost" id="again">Audit another account</button></div></div>
+</div></section>
+
+<section class="band fixband"><div class="wrap"><h2>Your free fix, ready to paste</h2><div class="fix" id="fix"></div></div></section>
+
+<section class="band"><div class="wrap">
+  <h2 style="font-size:clamp(28px,3.6vw,36px)">Your eight checks</h2>
+  <p style="color:var(--mute);margin:8px 0 6px;font-size:17px">Lowest scores first. Each one shows the Summit session that fixes it.</p>
+  <div id="checks"></div>
+</div></section>
+
+<section class="band gate" id="gateband"><div class="wrap">
+  <div><h2>Get the full fix for all eight</h2><p>Save your free seat at the Mindvalley Social Media Summit in January. We'll email your full report now, and the speakers show you how to fix each problem, live.</p></div>
+  <div>
+    <form id="gate" novalidate>
+      <input class="in" id="email" type="email" placeholder="Your email" autocomplete="email" inputmode="email">
+      <button class="cta" type="submit" id="gatebtn">Save my free seat</button>
+      <div class="msg" id="gmsg" role="status" aria-live="polite"></div>
+    </form>
+    <div class="done" id="done" hidden>
+      <h3>You're in.</h3>
+      <p>Your seat is saved and your full report is on its way to your inbox.</p>
+      <div class="vip" id="vip" hidden>
+        <p><b>Want the front row?</b> Upgrade to VIP for lifetime access to every session and the replays.</p>
+        <a class="cta" id="vipbtn" href="#">See the VIP upgrade</a>
+      </div>
+    </div>
+  </div>
+</div></section>
+</div>
+
+<footer><span>© 2026 Mindvalley, Inc.</span><span><a href="https://www.mindvalley.com/privacy" style="color:inherit">Privacy</a></span></footer>
+
+<script>
+{
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const store={get(k){try{return sessionStorage.getItem(k)}catch(e){return null}},set(k,v){try{sessionStorage.setItem(k,v)}catch(e){}}};
+const qs=new URLSearchParams(location.search);
+const ref=(qs.get('ref')||store.get('ref')||'').slice(0,80);if(ref)store.set('ref',ref);
+let sid=store.get('sid');if(!sid){sid=(crypto.randomUUID?.()||String(Math.random()).slice(2));store.set('sid',sid)}
+const SLOTS=[{k:'profile',t:'Profile top',d:'Bio, link, highlights',req:true},{k:'grid',t:'Your grid',d:'9+ posts showing'},{k:'post',t:'A recent post',d:'Caption open'}];
+const files={};let mode='kind',last=null,cfg={checks:[]},fallbackOn=false;
+
+fetch('/api/config').then(r=>r.json()).then(c=>{cfg=c;if(!c.lookupEnabled)showFallback("Add three quick screenshots of your profile and we'll audit them.")}).catch(()=>{});
+const ev=(name,props)=>fetch('/api/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,props,sid,ref,auditId:last?.auditId})}).catch(()=>{});
+
+$('#shots').innerHTML=SLOTS.map(s=>`<label class="shot ${s.req?'req':''}" id="s-${s.k}"><input type="file" accept="image/*" data-k="${s.k}" aria-label="${s.t} screenshot"><span><span class="plus">+</span><b>${s.t}</b>${s.d}</span></label>`).join('');
+$('#shots').addEventListener('change',async e=>{
+  const f=e.target.files?.[0],k=e.target.dataset.k;if(!f)return;
+  if(!f.type.startsWith('image/')){msg('That file is not an image.',1);return}
+  files[k]=await shrink(f);const box=$('#s-'+k);box.classList.add('has');
+  box.querySelector('img')?.remove();const im=new Image();im.alt='';im.src=URL.createObjectURL(files[k]);box.prepend(im);msg('');
+});
+// Phone screenshots are huge; shrink to 1600px JPEG before upload.
+function shrink(f){return new Promise(res=>{const u=URL.createObjectURL(f),im=new Image();im.onload=()=>{const s=Math.min(1,1600/Math.max(im.width,im.height));const c=document.createElement('canvas');c.width=Math.round(im.width*s);c.height=Math.round(im.height*s);c.getContext('2d').drawImage(im,0,0,c.width,c.height);c.toBlob(b=>res(b||f),'image/jpeg',.85);URL.revokeObjectURL(u)};im.onerror=()=>res(f);im.src=u})}
+function showFallback(t){fallbackOn=true;$('#fallback').hidden=false;$('#useShots').hidden=true;if(t)$('#fbmsg').textContent=t}
+$('#useShots').addEventListener('click',()=>showFallback());
+$('#mode').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;mode=b.dataset.m;for(const x of $('#mode').children)x.setAttribute('aria-pressed',x===b)});
+function msg(t,err){const m=$('#msg');m.textContent=t;m.classList.toggle('err',!!err)}
+
+const STEPS=['Opening your profile...','Reading your bio...','Looking at your grid...','Checking your hooks...','Scoring your calls to action...','Writing your free fix...'];
+let ticker;
+function busy(on){const go=$('#go');go.disabled=on;go.innerHTML=on?'<span class="spin"></span>Auditing...':'Get my free audit';clearInterval(ticker);
+  if(on){let i=0;msg(STEPS[0]);ticker=setInterval(()=>msg(STEPS[++i%STEPS.length]),2600)}}
+let continued=false;
+
+$('#form').addEventListener('submit',async e=>{
+  e.preventDefault();
+  const handle=$('#handle').value.trim().replace(/^@+/,''),niche=$('#niche').value.trim();
+  if(!fallbackOn&&!handle){msg('Enter your Instagram handle first.',1);$('#handle').focus();return}
+  if(fallbackOn&&!files.profile){msg('Add a screenshot of the top of your profile first.',1);return}
+  busy(true);
+  try{
+    let r,d;
+    if(!fallbackOn){
+      r=await fetch('/api/audit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({handle,niche,tone:mode,ref,sid})});
+      d=await r.json();
+      if(d.needScreenshots){continued=true;busy(false);showFallback(d.message);msg('');$('#fallback').scrollIntoView({behavior:'smooth',block:'center'});return}
+    }else{
+      const fd=new FormData();fd.append('handle',handle);fd.append('niche',niche);fd.append('tone',mode);fd.append('ref',ref);fd.append('sid',sid);if(continued)fd.append('continued','1');
+      for(const k of ['profile','grid','post'])if(files[k])fd.append(k,files[k],k+'.jpg');
+      r=await fetch('/api/audit/screenshots',{method:'POST',body:fd});d=await r.json();
+    }
+    if(!r.ok||d.error){busy(false);msg(d.error||'Something went wrong. Please try again.',1);return}
+    last=d;busy(false);msg('');render(d);
+  }catch(err){busy(false);msg('Something went wrong. Check your connection and try again.',1)}
+});
+
+function color(s){return s>=7?'var(--ok)':s>=4?'var(--warn)':'var(--bad)'}
+function render(d){
+  const R=d.result,checks=d.checks?.length?d.checks:cfg.checks;
+  $('#out').hidden=false;$('#done').hidden=true;$('#gate').hidden=false;
+  const sc=Math.max(0,Math.min(100,Math.round(+R.score||0)));
+  $('#who').textContent=d.handle?'@'+d.handle:'Your account';$('#headline').textContent=R.headline||'';$('#summary').textContent=R.summary||'';
+  $('#score').textContent=sc;const C=2*Math.PI*52;$('#arc').setAttribute('stroke-dasharray',`0 ${C}`);
+  requestAnimationFrame(()=>requestAnimationFrame(()=>$('#arc').setAttribute('stroke-dasharray',`${C*sc/100} ${C}`)));
+  const by=Object.fromEntries((R.checks||[]).map(c=>[c.id,c]));
+  const rows=checks.map(c=>({...c,score:by[c.id]?.score??null,verdict:by[c.id]?.verdict||''}))
+    .sort((a,b)=>(a.score==null)-(b.score==null)||(a.score??0)-(b.score??0));
+  const fx=R.fix||{},fc=checks.find(c=>c.id===fx.id);
+  $('#fix').innerHTML=`<span class="tag">Free fix</span><h3>${esc(fc?.name||'Your quick win')}</h3><p>${esc(fx.why)}</p>
+   <div class="ba">${fx.before?`<div><small>What it says now</small>${esc(fx.before)}</div>`:''}<div><small>Paste this instead</small><span id="after">${esc(fx.after)}</span><br><button type="button" class="copyfix" id="copyfix">Copy this</button></div></div>`;
+  $('#copyfix').onclick=async()=>{try{await navigator.clipboard.writeText(fx.after);$('#copyfix').textContent='Copied'}catch(e){}};
+  $('#checks').innerHTML=rows.map(c=>{
+    const nc=c.score==null;
+    const meter=nc?`<div class="s">Not checked</div>`:`<div class="s" style="color:${color(c.score)}">${c.score}/10</div><div class="bar" aria-hidden="true"><i style="width:${c.score*10}%;background:${color(c.score)}"></i></div>`;
+    const sum=c.id===fx.id?'<b class="freed">Fixed above, free.</b>':`<span>Fixed at the Summit in <b>${esc(c.session)}</b></span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener" data-clip="${esc(c.id)}"><i></i>Watch the speaker, 45 sec</a>`:''}`;
+    return `<div class="ck ${nc?'nc':''}"><div><h3>${esc(c.name)}</h3><div class="v">${esc(c.verdict)}</div></div><div class="meter">${meter}</div><div class="sum">${sum}</div></div>`}).join('');
+  $('#copy').textContent='Copy my score to share';
+  $('#out').scrollIntoView({behavior:'smooth',block:'start'});
+}
+$('#checks').addEventListener('click',e=>{const a=e.target.closest('[data-clip]');if(a)ev('clip_clicked',{check:a.dataset.clip})});
+$('#copy').addEventListener('click',async()=>{if(!last)return;
+  const t=`My Instagram scored ${Math.round(+last.result.score||0)}/100 on the Mindvalley audit: "${last.result.headline}". What's yours? ${location.origin}${location.pathname}`;
+  ev('share_clicked',{method:'copy'});
+  try{await navigator.clipboard.writeText(t);$('#copy').textContent='Copied! Now paste it in your story'}catch(e){$('#copy').textContent='Copy failed'}});
+$('#again').addEventListener('click',()=>{$('#out').hidden=true;$('#handle').value='';window.scrollTo({top:0,behavior:'smooth'})});
+$('#gate').addEventListener('submit',async e=>{e.preventDefault();const v=$('#email').value.trim(),g=$('#gmsg');
+  if(!/^\S+@\S+\.\S+$/.test(v)){g.textContent='Enter a valid email.';g.classList.add('err');return}
+  g.classList.remove('err');g.textContent='';$('#gatebtn').disabled=true;
+  try{const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,auditId:last?.auditId,sid,ref})});const d=await r.json();
+    if(!r.ok){g.textContent=d.error||'Please try again.';g.classList.add('err');return}
+    $('#gate').hidden=true;$('#done').hidden=false;
+    if(cfg.vipUrl){const u=new URL(cfg.vipUrl,location.href);if(ref)u.searchParams.set('ref',ref);$('#vipbtn').href=u;$('#vip').hidden=false}
+  }catch(e){g.textContent='Please try again.';g.classList.add('err')}finally{$('#gatebtn').disabled=false}});
+$('#vipbtn').addEventListener('click',()=>ev('vip_clicked'));
+}
+</script>
+</body>
+</html>

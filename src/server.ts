@@ -1,0 +1,176 @@
+import { Hono } from "hono";
+import { serve } from "@hono/node-server";
+import { serveStatic } from "@hono/node-server/serve-static";
+import { randomUUID } from "node:crypto";
+import { CHECKS } from "./checks.js";
+import { lookupHandle, lookupConfigured, fetchGridImages, followerBracket, type Profile } from "./instagram.js";
+import { runAudit, type Image, type Tone } from "./audit.js";
+import { getCachedLookup, cacheLookup, track, saveAudit, getAudit, recentAudit, funnel, db } from "./store.js";
+
+const app = new Hono();
+const PORT = Number(process.env.PORT || 3222);
+
+// ---- helpers ---------------------------------------------------------------
+const cleanHandle = (h: unknown) => String(h || "").trim().replace(/^@+/, "").replace(/^https?:\/\/(www\.)?instagram\.com\//i, "").replace(/[/?#].*$/, "").toLowerCase();
+const validHandle = (h: string) => /^[a-z0-9._]{1,30}$/.test(h);
+const tone = (t: unknown): Tone => (t === "roast" ? "roast" : "kind");
+const clip = (s: unknown, n: number) => String(s || "").trim().slice(0, n);
+
+// Per-IP limit on audits (each one costs a model call).
+const HOURLY = Number(process.env.AUDITS_PER_IP_HOUR || 8);
+const hits = new Map<string, number[]>();
+function allowed(ip: string) {
+  const now = Date.now(), arr = (hits.get(ip) || []).filter((t) => now - t < 3_600_000);
+  if (arr.length >= HOURLY) { hits.set(ip, arr); return false; }
+  arr.push(now); hits.set(ip, arr); return true;
+}
+const ipOf = (c: any) => c.req.header("x-forwarded-for")?.split(",")[0].trim() || c.req.header("x-real-ip") || "local";
+
+function respond(id: string, handle: string, source: string, profile: Profile | null, result: any) {
+  return { auditId: id, handle, source, followers: profile?.followers ?? null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })), result };
+}
+function lowestCheck(result: any) {
+  const scored = result.checks.filter((c: any) => c.score != null).sort((a: any, b: any) => a.score - b.score);
+  return scored[0]?.id || "";
+}
+
+// Friendly copy only. Raw errors never reach the page.
+const FRIENDLY: Record<string, string> = {
+  not_configured: "Add three quick screenshots and we'll audit them instead.",
+  not_found_or_personal: "We couldn't open that account automatically (it may be private or a personal account). Add three quick screenshots and we'll audit them instead.",
+  rate_limited: "Lots of people are getting audited right now. Add three quick screenshots and we'll do yours straight away.",
+  error: "We couldn't open that account automatically. Add three quick screenshots and we'll audit them instead.",
+};
+
+// ---- API -------------------------------------------------------------------
+app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })) }));
+
+// Step 1: handle lookup route. Returns an audit, or asks for screenshots.
+app.post("/api/audit", async (c) => {
+  const b = await c.req.json().catch(() => ({}));
+  const handle = cleanHandle(b.handle), niche = clip(b.niche, 120), t = tone(b.tone), ref = clip(b.ref, 80) || null, sid = clip(b.sid, 64);
+  if (!validHandle(handle)) return c.json({ error: "Enter your Instagram handle, like @yourname." }, 400);
+  track("audit_started", { sid, ref, props: { handle, tone: t } });
+
+  const cached = recentAudit(handle, t, niche);
+  if (cached) {
+    track("data_source", { auditId: cached.id, sid, ref, props: { source: "api", cached: true } });
+    track("audit_completed", { auditId: cached.id, sid, ref, props: { source: "api", cached: true, score: cached.score } });
+    return c.json(respond(cached.id, handle, "api", getCachedLookup(handle), cached.result));
+  }
+
+  let profile: Profile | null = getCachedLookup(handle);
+  if (!profile) {
+    const lk = await lookupHandle(handle);
+    if (!lk.ok) {
+      track("lookup_fallback", { sid, ref, props: { reason: lk.reason, detail: lk.detail } });
+      return c.json({ needScreenshots: true, message: FRIENDLY[lk.reason] || FRIENDLY.error });
+    }
+    profile = lk.profile;
+    cacheLookup(handle, profile);
+  }
+  if (!allowed(ipOf(c))) return c.json({ error: "You've run a lot of audits this hour. Try again a bit later." }, 429);
+
+  track("data_source", { sid, ref, props: { source: "api" } });
+  try {
+    const images: Image[] = (await fetchGridImages(profile.posts)).map((im, i) => ({ ...im, label: i === 0 ? "Recent grid posts, newest first:" : undefined }));
+    const result = await runAudit({ handle, niche, tone: t, profile, images, imageNote: images.length ? `${images.length} recent post images (the grid)` : "none" });
+    const id = randomUUID();
+    saveAudit({ id, handle, niche, tone: t, source: "api", ref, followers: profile.followers, score: result.score, lowest: lowestCheck(result), result });
+    track("audit_completed", { auditId: id, sid, ref, props: { source: "api", score: result.score } });
+    return c.json(respond(id, handle, "api", profile, result));
+  } catch (e: any) {
+    track("audit_failed", { sid, ref, props: { reason: e?.reason || "unknown", detail: String(e?.message).slice(0, 200) } });
+    // Model trouble on the API route: screenshots won't help, so offer a friendly retry.
+    return c.json({ error: "Our auditor is busy for a moment. Please try again in a minute." }, 503);
+  }
+});
+
+// Step 2 (fallback or direct): screenshots.
+app.post("/api/audit/screenshots", async (c) => {
+  const form = await c.req.formData().catch(() => null);
+  if (!form) return c.json({ error: "Please add your screenshots again." }, 400);
+  const handle = cleanHandle(form.get("handle")), niche = clip(form.get("niche"), 120), t = tone(form.get("tone"));
+  const ref = clip(form.get("ref"), 80) || null, sid = clip(form.get("sid"), 64), continued = form.get("continued") === "1";
+
+  const slots: [string, string][] = [["profile", "Screenshot 1: top of their profile (name, bio, link, highlights)."], ["grid", "Screenshot 2: their grid."], ["post", "Screenshot 3: one recent post with caption."]];
+  const images: Image[] = [];
+  for (const [k, label] of slots) {
+    const f = form.get(k);
+    if (!(f instanceof File) || !f.size) continue;
+    if (!/^image\/(jpeg|png|webp|gif)$/.test(f.type) || f.size > 5_000_000) return c.json({ error: "Screenshots must be images under 5 MB." }, 400);
+    images.push({ media_type: f.type, data: Buffer.from(await f.arrayBuffer()).toString("base64"), label });
+  }
+  if (!images.length || !(form.get("profile") instanceof File)) return c.json({ error: "Add a screenshot of the top of your profile first." }, 400);
+  if (!continued) track("audit_started", { sid, ref, props: { handle, tone: t } });
+  if (!allowed(ipOf(c))) return c.json({ error: "You've run a lot of audits this hour. Try again a bit later." }, 429);
+
+  track("data_source", { sid, ref, props: { source: "screenshots", count: images.length } });
+  try {
+    const result = await runAudit({ handle, niche, tone: t, profile: null, images, imageNote: `${images.length} screenshot(s), labelled above` });
+    const id = randomUUID();
+    saveAudit({ id, handle, niche, tone: t, source: "screenshots", ref, followers: null, score: result.score, lowest: lowestCheck(result), result });
+    track("audit_completed", { auditId: id, sid, ref, props: { source: "screenshots", score: result.score } });
+    return c.json(respond(id, handle, "screenshots", null, result));
+  } catch (e: any) {
+    track("audit_failed", { sid, ref, props: { reason: e?.reason || "unknown", detail: String(e?.message).slice(0, 200) } });
+    return c.json({ error: "We couldn't read those screenshots. Try clearer ones, or try again in a minute." }, 503);
+  }
+});
+
+// Email gate → Summit registration. Forwards a tagged payload to the registration/Braze webhook.
+app.post("/api/register", async (c) => {
+  const b = await c.req.json().catch(() => ({}));
+  const email = clip(b.email, 200).toLowerCase();
+  if (!/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email)) return c.json({ error: "Enter a valid email." }, 400);
+  const a = b.auditId ? getAudit(String(b.auditId)) : null;
+  const ref = clip(b.ref, 80) || a?.ref || null;
+  const payload = {
+    email, event: "social_media_summit_registration", source: "instagram_audit",
+    tags: {
+      audit_score: a?.score ?? null, audit_lowest_check: a?.lowest || null, audit_niche: a?.niche || null,
+      audit_follower_bracket: followerBracket(a?.followers), audit_tone: a?.tone || null,
+    },
+    profile: { instagram_handle: a?.handle || null, niche: a?.niche || null, instagram_followers: a?.followers ?? null },
+    ref, audit_id: a?.id || null,
+    report_url: a ? `${process.env.PUBLIC_URL || ""}/api/report/${a.id}` : null,
+  };
+  const info = db.prepare(`INSERT INTO registrations (email, audit_id, handle, niche, followers, follower_bracket, score, lowest, tone, ref, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
+    .run(email, a?.id ?? null, a?.handle ?? null, a?.niche ?? null, a?.followers ?? null, payload.tags.audit_follower_bracket, a?.score ?? null, a?.lowest ?? null, a?.tone ?? null, ref, Date.now());
+  const hook = process.env.REGISTER_WEBHOOK_URL;
+  if (hook) {
+    try {
+      const r = await fetch(hook, { method: "POST", headers: { "content-type": "application/json", ...(process.env.REGISTER_WEBHOOK_SECRET ? { authorization: `Bearer ${process.env.REGISTER_WEBHOOK_SECRET}` } : {}) }, body: JSON.stringify(payload), signal: AbortSignal.timeout(8000) });
+      db.prepare("UPDATE registrations SET forwarded = ?, forward_error = ? WHERE id = ?").run(r.ok ? 1 : 0, r.ok ? null : `HTTP ${r.status}`, info.lastInsertRowid);
+    } catch (e: any) {
+      db.prepare("UPDATE registrations SET forward_error = ? WHERE id = ?").run(String(e?.message), info.lastInsertRowid);
+    }
+  }
+  track("registered", { auditId: a?.id, sid: clip(b.sid, 64), ref, props: { forwarded: Boolean(hook) } });
+  return c.json({ ok: true });
+});
+
+// Full report JSON (for the emailed report / Braze template). Unguessable UUID link.
+app.get("/api/report/:id", (c) => {
+  const a = getAudit(c.req.param("id"));
+  if (!a) return c.json({ error: "not found" }, 404);
+  return c.json({ handle: a.handle, score: a.score, result: a.result, checks: CHECKS });
+});
+
+const CLIENT_EVENTS = new Set(["share_clicked", "clip_clicked", "vip_clicked", "vip_purchased", "gate_viewed"]);
+app.post("/api/event", async (c) => {
+  const b = await c.req.json().catch(() => ({}));
+  if (!CLIENT_EVENTS.has(b.name)) return c.json({ ok: false }, 400);
+  track(b.name, { auditId: clip(b.auditId, 64) || undefined, sid: clip(b.sid, 64), ref: clip(b.ref, 80) || undefined, props: typeof b.props === "object" ? b.props : undefined });
+  return c.json({ ok: true });
+});
+
+app.get("/api/stats", (c) => {
+  if (!process.env.ADMIN_KEY || c.req.query("key") !== process.env.ADMIN_KEY) return c.json({ error: "forbidden" }, 403);
+  return c.json(funnel());
+});
+
+app.get("/healthz", (c) => c.json({ ok: true, lookup: lookupConfigured(), model: Boolean(process.env.ANTHROPIC_API_KEY) || process.env.MOCK_AI === "1" }));
+app.use("/*", serveStatic({ root: "./public" }));
+
+serve({ fetch: app.fetch, port: PORT }, () => console.log(`ig-audit on http://localhost:${PORT} · lookup=${lookupConfigured()} · mock=${process.env.MOCK_AI === "1"}`));
