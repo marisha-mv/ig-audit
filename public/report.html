@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex">
+<title>Your Full Instagram Fix | Mindvalley</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Google+Sans+Flex:wght@400..700&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:light;--bg:#fff;--ink:#0f131a;--mute:#5b6270;--line:#e7e5ee;--card:#f7f6fb;--p1:#9b37f2;--p2:#7a12d4;--o1:#ff931f;--o2:#ed6325;--ok:#1f9d6b;--warn:#f2a13a;--bad:#e5484d;--sky:radial-gradient(120% 120% at 100% 100%,rgba(231,173,157,.85) 0%,rgba(231,173,157,0) 55%),linear-gradient(157deg,#728aa4 0%,#8f93a8 55%,#b9a6ad 100%)}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;background:var(--bg);color:var(--ink);font:400 16px/1.55 "Google Sans Flex","Google Sans",system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-weight:600;letter-spacing:-.5px;line-height:1.1;text-wrap:balance;margin:0}
+.band{padding:clamp(32px,5vw,64px) max(5vw,16px)}.wrap{max-width:880px;margin:0 auto}
+button{font:inherit;cursor:pointer}:focus-visible{outline:3px solid var(--p1);outline-offset:2px}
+[hidden]{display:none!important}
+.cta{display:inline-flex;align-items:center;justify-content:center;min-height:54px;padding:0 28px;border:0;border-radius:9999px;background:linear-gradient(var(--o1),var(--o2));color:#fff;font-weight:600;font-size:17px;text-decoration:none;box-shadow:0 4px 6px -1px rgba(0,0,0,.1),0 2px 4px -2px rgba(0,0,0,.1);transition:transform .15s,filter .15s}
+.cta:hover{filter:brightness(1.05);transform:translateY(-1px)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+header{display:flex;align-items:center;justify-content:space-between;gap:16px;padding:14px max(5vw,16px);background:#fff;border-bottom:1px solid var(--line)}
+header svg{height:22px;width:auto;display:block}
+header span{font-size:14px;font-weight:600;color:var(--p2);border:1.5px solid var(--p2);border-radius:9999px;padding:6px 14px;white-space:nowrap}
+@media(max-width:480px){header span{display:none}}
+
+.top{background:var(--sky);color:#fff}
+.top .wrap{display:grid;grid-template-columns:auto minmax(0,1fr);gap:clamp(20px,4vw,40px);align-items:center}
+.mini{position:relative;width:132px;aspect-ratio:1;background:#fff;border-radius:50%;box-shadow:0 20px 50px -20px rgba(10,20,50,.5)}
+.mini svg{width:100%;height:100%;transform:rotate(-90deg)}
+.mini b{position:absolute;inset:0;display:grid;place-content:center;text-align:center;font-size:40px;font-weight:600;letter-spacing:-1px;color:var(--p2);line-height:1}
+.mini b small{font-size:12px;font-weight:400;color:var(--mute);letter-spacing:0;margin-top:4px}
+.who{display:inline-block;font-weight:600;font-size:14px;background:rgba(255,255,255,.22);border-radius:9999px;padding:4px 14px;margin-bottom:12px}
+.top h1{font-size:clamp(30px,4.4vw,44px)}
+.top p{font-size:17px;margin:12px 0 0;max-width:60ch;opacity:.96}
+@media(max-width:640px){.top .wrap{grid-template-columns:1fr;text-align:center;justify-items:center}}
+
+.today{margin-top:-28px;position:relative}
+.today .box{background:#fff;border-radius:24px;padding:20px 24px;box-shadow:0 24px 60px -24px rgba(10,20,50,.35);display:grid;grid-template-columns:auto 1fr;gap:16px;align-items:center}
+.today i{width:44px;height:44px;border-radius:50%;background:linear-gradient(var(--o1),var(--o2));display:grid;place-items:center;color:#fff;font-style:normal;font-weight:700;font-size:20px}
+.today small{display:block;font-weight:600;color:var(--o2);font-size:13px}
+.today p{margin:2px 0 0;font-size:17px;font-weight:500}
+
+.list{display:grid;gap:18px}
+.fx{border:1px solid var(--line);border-radius:24px;padding:clamp(18px,3vw,28px);display:grid;gap:14px;background:#fff}
+.fx-head{display:flex;justify-content:space-between;gap:16px;align-items:flex-start}
+.fx-head h2{font-size:clamp(21px,2.6vw,26px)}
+.num{font-size:13px;font-weight:600;color:var(--mute);margin-bottom:4px}
+.pill{flex:none;font-weight:600;font-size:14px;border-radius:9999px;padding:4px 12px;white-space:nowrap}
+.problem{color:var(--mute);margin:0;font-size:16px}
+.steps{margin:0;padding:0;list-style:none;counter-reset:s;display:grid;gap:10px}
+.steps li{counter-increment:s;display:grid;grid-template-columns:28px 1fr;gap:10px}
+.steps li::before{content:counter(s);width:26px;height:26px;border-radius:50%;background:#f3e9fd;color:var(--p2);font-weight:600;font-size:13px;display:grid;place-items:center}
+.paste{background:#effaf5;border:1.5px solid #b9e6d2;border-radius:16px;padding:14px 16px}
+.paste small{display:block;font-weight:600;font-size:13px;color:var(--ok);margin-bottom:6px}
+.paste div{white-space:pre-line;overflow-wrap:anywhere}
+.copy{margin-top:10px;min-height:38px;padding:0 16px;border-radius:9999px;border:1.5px solid var(--ok);background:#fff;color:var(--ok);font-weight:600;font-size:14px}
+.deeper{display:flex;gap:10px;align-items:center;flex-wrap:wrap;font-size:14px;color:var(--mute);border-top:1px solid var(--line);padding-top:12px}
+.deeper b{color:var(--ink);font-weight:600}
+.clip{display:inline-flex;align-items:center;gap:8px;border-radius:9999px;padding:6px 14px 6px 8px;background:#f3e9fd;color:var(--p2);font-weight:600;font-size:13px;text-decoration:none}
+.clip i{width:22px;height:22px;border-radius:50%;background:linear-gradient(var(--p1),var(--p2));display:grid;place-items:center}
+.clip i::before{content:"";border-left:7px solid #fff;border-top:4.5px solid transparent;border-bottom:4.5px solid transparent;margin-left:2px}
+
+.wait{text-align:center;padding:40px 0;color:var(--mute)}
+.wait .spin{width:34px;height:34px;margin:0 auto 14px;border-radius:50%;border:3.5px solid #efeaf7;border-top-color:var(--p2);animation:sp .9s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+.sk{height:160px;border-radius:24px;background:linear-gradient(90deg,#f5f3fa 0%,#ece8f5 50%,#f5f3fa 100%);background-size:200% 100%;animation:sh 1.4s ease infinite}
+@keyframes sh{to{background-position:-200% 0}}
+
+.vip{background:linear-gradient(#fcfaf5,#fff)}
+.vipcard{border-radius:24px;padding:clamp(22px,3vw,34px);background:#141a28;color:#fff;display:grid;gap:14px;box-shadow:0 30px 60px -30px rgba(10,20,50,.6)}
+.vipcard .tag{justify-self:start;background:linear-gradient(var(--p1),var(--p2));font-weight:600;font-size:13px;border-radius:9999px;padding:4px 12px}
+.vipcard h2{font-size:clamp(26px,3.4vw,34px)}
+.vipcard p{margin:0;opacity:.85;font-size:17px}
+.vipcard ul{list-style:none;margin:0;padding:0;display:grid;gap:10px}
+.vipcard li{display:grid;grid-template-columns:24px 1fr;gap:10px}
+.vipcard li::before{content:"";width:22px;height:22px;border-radius:50%;background:#fff url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24'%3E%3Cpath d='M6 12.5l4 4 8-9' fill='none' stroke='%237a12d4' stroke-width='3' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/14px no-repeat}
+.vipcard .cta{justify-self:start}
+.err{text-align:center;padding:60px 16px;color:var(--mute)}
+footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:13px;color:var(--mute);display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
+</style>
+</head>
+<body>
+<header>
+  <a href="https://www.mindvalley.com/" aria-label="Mindvalley"><svg viewBox="0 0 154 24" role="img" aria-hidden="true"><g fill="#7a12d4"><path d="M3.311 5.507v13.007H0V.376h3.216l5.605 7.161L14.566.4h3.098v18.114h-3.311V5.437l-5.415 6.599h-.384L3.311 5.507zm26.85 13.007h-3.5V4.918h2.956l.307 2.837c.852-1.939 2.601-3.216 5.203-3.216 3.688 0 5.722 2.341 5.722 5.983v7.992h-3.5v-7.14c0-2.43-.852-3.926-3.358-3.926-2.625 0-3.836 1.632-3.836 4.397l.005 6.668zm24.67-2.742c-.85 1.893-2.624 3.069-5.321 3.069-3.83 0-6.573-2.27-6.573-7.046v-.189c0-4.541 2.671-7.047 6.691-7.047 2.389 0 4.115.969 5.06 2.648V.4h3.382v18.114h-2.936l-.304-2.743zm-.027-3.991v-.142c0-2.625-1.584-4.257-4.162-4.257-2.79 0-4.368 1.584-4.368 4.257v.166c0 2.79 1.672 4.138 4.273 4.138 2.72-.005 4.257-1.542 4.257-4.162zm11.005 6.733L59.661 4.918h3.708l4.092 9.767 4.233-9.767h3.759L69 18.514h-3.192zm26.565.001V.4h3.477v18.114h-3.477zm6.213 0V.4h3.477v18.114h-3.477zm13.274.402c-5.272 0-7.613-2.743-7.613-6.905V11.8c0-4.209 2.837-7.26 7.779-7.26 5.06 0 7.566 3.098 7.566 7v1.442h-11.982c.331 2.057 1.773 3.146 4.444 3.146 1.963 0 3.051-.568 3.595-1.632h3.784c-1.089 2.979-3.665 4.422-7.573 4.422zm-4.208-8.537h8.517c-.307-2.057-1.608-3.144-4.067-3.144-2.53 0-4.019 1.158-4.445 3.144h-.005zM120.591 24v-3.002h1.726c2.034 0 2.648-.52 3.547-2.27l.331-.71-6.337-13.1h3.736l4.186 9.104.142.543.164-.52 4.14-9.127h3.687l-6.88 14.407c-1.986 4.092-2.861 4.681-6.811 4.681L120.591 24zM22.214 5.132c-.612.016-1.223-.059-1.813-.223v13.605h3.547V4.898a5.68 5.68 0 0 1-1.734.234zm.019-1.454c1.252 0 1.928-.458 1.928-1.829C24.161.537 23.505 0 22.233 0h.006c-1.279 0-1.928.537-1.928 1.849 0 1.371.675 1.829 1.928 1.829h-.006zM135.756.355l1.847.219 2.631.501c.821.202 1.686.419 2.43.832 1.296.719 1.56 2.222 1.56 3.592v2.784c-5.913-3.023-8.468-7.928-8.468-7.928zm17.992 0L151.9.573l-2.63.501c-.821.202-1.686.419-2.43.832-1.298.719-1.56 2.222-1.56 3.592v2.784c5.913-3.023 8.468-7.928 8.468-7.928zM86.687 15.76c-.992 1.918-3.097 3.309-6.337 3.309-3.263 0-4.987-1.371-4.987-3.735 0-1.534.662-2.696 1.918-3.382 1.253-.708 2.359-.884 5.638-1.279l3.609-.334V9.115c0-1.040-.827-1.821-3.263-1.821-2.72 0-3.784.895-3.926 2.557h-3.575c.307-3.288 2.86-5.156 7.259-5.156 4.753 0 6.833 1.584 6.833 5.084v8.891h-2.813l-.355-2.912zm-.173-3.258l-3.019.302c-2.034.213-2.932.384-3.571.757-.591.354-.932.767-.932 1.38v.024c0 .994 1.014 1.534 2.469 1.528 3.027-.024 5.053-2.004 5.053-3.991z"/></g></svg></a>
+  <span>Social Media Summit · January</span>
+</header>
+
+<main id="app">
+  <div class="err" id="loading">Loading your report...</div>
+</main>
+
+<footer><span>© 2026 Mindvalley, Inc.</span><span><a href="https://www.mindvalley.com/privacy" style="color:inherit">Privacy</a></span></footer>
+
+<script>
+{
+// VIP copy: PLACEHOLDER until the Summit team confirms what VIP includes + the price.
+const VIP = {
+  headline: "Get the front-row seat",
+  body: "You've got the fixes. VIP is how you make them stick.",
+  points: ["[What VIP includes, point 1]", "[What VIP includes, point 2]", "[Skill pack add-on at checkout]"],
+  button: "See the VIP upgrade",
+};
+const $=s=>document.querySelector(s);
+const esc=v=>String(v??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const id=location.pathname.split('/').filter(Boolean).pop();
+const color=s=>s==null?'var(--mute)':s>=7?'var(--ok)':s>=4?'var(--warn)':'var(--bad)';
+const tint=s=>s==null?'#f1f0f4':s>=7?'#e6f6ef':s>=4?'#fdf2e2':'#fde8e8';
+let tries=0,viewed=false;
+const ev=(name,props)=>fetch('/api/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,auditId:id,props})}).catch(()=>{});
+
+async function load(){
+  let d;
+  try{const r=await fetch('/api/report/'+encodeURIComponent(id));if(r.status===404){fail('We couldn\'t find this report. Check the link in your email.');return}if(r.status===403){$('#app').innerHTML=`<div class="err"><p style="font-size:18px;color:var(--ink)">Save your free Summit seat to unlock your full report.</p><a class="cta" href="/">Back to my audit</a></div>`;return}d=await r.json()}
+  catch(e){return setTimeout(load,4000)}
+  render(d);
+  if(d.report.status!=='ready'){if(++tries<60)setTimeout(load,3000);else fail('Your report is taking longer than usual. We\'ll email it to you as soon as it\'s ready.')}
+}
+function fail(t){$('#app').innerHTML=`<div class="err">${esc(t)}</div>`}
+
+function render(d){
+  const R=d.result,by=Object.fromEntries((R.checks||[]).map(c=>[c.id,c]));
+  const ready=d.report.status==='ready',rep=d.report.body;
+  const sc=Math.round(+d.score||0),C=2*Math.PI*52;
+  const order=d.checks.map(c=>({...c,score:by[c.id]?.score??null})).sort((a,b)=>(a.score==null)-(b.score==null)||(a.score??0)-(b.score??0));
+  const fx=ready?Object.fromEntries(rep.fixes.map(f=>[f.id,f])):{};
+  $('#app').innerHTML=`
+  <section class="band top"><div class="wrap">
+    <div class="mini"><svg viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="52" fill="none" stroke="#efeaf7" stroke-width="11"/><circle cx="60" cy="60" r="52" fill="none" stroke="#7a12d4" stroke-width="11" stroke-linecap="round" stroke-dasharray="${C*sc/100} ${C}"/></svg><b>${sc}<small>out of 100</small></b></div>
+    <div><span class="who">${d.handle?'@'+esc(d.handle):'Your account'}</span>
+      <h1>Your full fix for all eight</h1>
+      <p>${ready?esc(rep.intro):esc(R.headline)}</p></div>
+  </div></section>
+  ${ready&&rep.firstStep?`<section class="band today" style="padding-top:0;padding-bottom:0"><div class="wrap"><div class="box"><i>1</i><div><small>Do this today</small><p>${esc(rep.firstStep)}</p></div></div></div></section>`:''}
+  <section class="band"><div class="wrap">
+    ${ready?`<div class="list">${order.map((c,i)=>{const f=fx[c.id];if(!f)return'';return `
+      <article class="fx">
+        <div class="fx-head"><div><div class="num">Fix ${i+1} of ${order.length}</div><h2>${esc(c.name)}</h2></div>
+          <span class="pill" style="color:${color(c.score)};background:${tint(c.score)}">${c.score==null?'Not checked':c.score+'/10'}</span></div>
+        <p class="problem">${esc(f.problem)}</p>
+        ${f.steps.length?`<ol class="steps">${f.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>`:''}
+        ${f.paste?`<div class="paste"><small>${esc(f.pasteLabel||'Ready to paste')}</small><div>${esc(f.paste)}</div><button class="copy" type="button" data-copy="${esc(c.id)}">Copy this</button></div>`:''}
+        <div class="deeper"><span>Go deeper at the Summit in <b>${esc(c.session)}</b></span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
+      </article>`}).join('')}</div>`
+    :`<div class="wait"><div class="spin"></div><p><b style="color:var(--ink)">Writing your full report...</b><br>This takes about 30 seconds. You can stay here, or find it in your inbox.</p></div><div class="list"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`}
+  </div></section>
+  ${ready&&d.vipUrl?`<section class="band vip"><div class="wrap"><div class="vipcard">
+    <span class="tag">VIP</span><h2>${esc(VIP.headline)}</h2><p>${esc(VIP.body)}</p>
+    <ul>${VIP.points.map(p=>`<li><span>${esc(p)}</span></li>`).join('')}</ul>
+    <a class="cta" id="vipbtn" href="${esc(d.vipUrl)}">${esc(VIP.button)}</a></div></div></section>`:''}`;
+  if(ready){
+    for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText(fx[b.dataset.copy].paste);b.textContent='Copied';ev('paste_copied',{check:b.dataset.copy})}catch(e){}};
+    $('#vipbtn')?.addEventListener('click',()=>ev('vip_clicked',{from:'report'}));
+    if(!viewed){viewed=true;ev('report_viewed')}
+  }
+}
+load();
+}
+</script>
+</body>
+</html>

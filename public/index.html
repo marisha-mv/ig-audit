@@ -196,11 +196,8 @@ footer{padding:22px max(5vw,16px);border-top:1px solid var(--line);font-size:13p
     </form>
     <div class="done" id="done" hidden>
       <h3>You're in.</h3>
-      <p>Your seat is saved and your full report is on its way to your inbox.</p>
-      <div class="vip" id="vip" hidden>
-        <p><b>Want the front row?</b> Upgrade to VIP for lifetime access to every session and the replays.</p>
-        <a class="cta" id="vipbtn" href="#">See the VIP upgrade</a>
-      </div>
+      <p>Your seat is saved. We're writing your full fix for all eight now, and we'll email you a copy.</p>
+      <a class="cta" id="reportbtn" href="#">Open my full report</a>
     </div>
   </div>
 </div></section>
@@ -299,9 +296,8 @@ $('#gate').addEventListener('submit',async e=>{e.preventDefault();const v=$('#em
   try{const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,auditId:last?.auditId,sid,ref})});const d=await r.json();
     if(!r.ok){g.textContent=d.error||'Please try again.';g.classList.add('err');return}
     $('#gate').hidden=true;$('#done').hidden=false;
-    if(cfg.vipUrl){const u=new URL(cfg.vipUrl,location.href);if(ref)u.searchParams.set('ref',ref);$('#vipbtn').href=u;$('#vip').hidden=false}
+    $('#reportbtn').href='/report/'+encodeURIComponent(last.auditId)+(ref?'?ref='+encodeURIComponent(ref):'');
   }catch(e){g.textContent='Please try again.';g.classList.add('err')}finally{$('#gatebtn').disabled=false}});
-$('#vipbtn').addEventListener('click',()=>ev('vip_clicked'));
 }
 </script>
 </body>

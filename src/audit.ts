@@ -59,7 +59,7 @@ Return ONLY JSON:
  "fix": {"id": "", "before": "", "after": "", "why": "1 sentence"}}`;
 }
 
-async function callClaude(prompt: string, images: Image[]): Promise<string> {
+export async function callClaude(prompt: string, images: Image[]): Promise<string> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("ANTHROPIC_API_KEY missing"), { reason: "no_model_key" });
   const content: any[] = [];

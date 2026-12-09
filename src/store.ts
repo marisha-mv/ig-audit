@@ -61,3 +61,27 @@ export function funnel(sinceMs = 30 * DAY) {
     completionRate: pct(completed, started), registrationRate: pct(registered, completed), shareRate: pct(shared, completed),
   };
 }
+
+// ---- full report (generated after registration) ----------------------------
+db.exec(`
+CREATE TABLE IF NOT EXISTS audit_inputs (audit_id TEXT PRIMARY KEY, profile TEXT, images TEXT, created_at INTEGER NOT NULL);
+CREATE TABLE IF NOT EXISTS reports (audit_id TEXT PRIMARY KEY, status TEXT NOT NULL, body TEXT, error TEXT, updated_at INTEGER NOT NULL);
+`);
+// Inputs are kept only so the full report can be written later; deleted once it is.
+export function saveInputs(auditId: string, profile: unknown, images: unknown[] | null) {
+  db.prepare("INSERT OR REPLACE INTO audit_inputs (audit_id, profile, images, created_at) VALUES (?,?,?,?)")
+    .run(auditId, profile ? JSON.stringify(profile) : null, images?.length ? JSON.stringify(images) : null, Date.now());
+}
+export function getInputs(auditId: string) {
+  const r = db.prepare("SELECT * FROM audit_inputs WHERE audit_id = ?").get(auditId) as any;
+  return r ? { profile: r.profile ? JSON.parse(r.profile) : null, images: r.images ? JSON.parse(r.images) : [] } : null;
+}
+export function deleteInputs(auditId: string) { db.prepare("DELETE FROM audit_inputs WHERE audit_id = ?").run(auditId); }
+export function getReport(auditId: string) {
+  const r = db.prepare("SELECT * FROM reports WHERE audit_id = ?").get(auditId) as any;
+  return r ? { status: r.status as "pending" | "ready" | "failed", body: r.body ? JSON.parse(r.body) : null, updatedAt: r.updated_at } : null;
+}
+export function setReport(auditId: string, status: string, body?: unknown, error?: string) {
+  db.prepare("INSERT OR REPLACE INTO reports (audit_id, status, body, error, updated_at) VALUES (?,?,?,?,?)")
+    .run(auditId, status, body ? JSON.stringify(body) : null, error ?? null, Date.now());
+}

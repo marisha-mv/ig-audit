@@ -5,7 +5,9 @@ import { randomUUID } from "node:crypto";
 import { CHECKS } from "./checks.js";
 import { lookupHandle, lookupConfigured, fetchGridImages, followerBracket, type Profile } from "./instagram.js";
 import { runAudit, type Image, type Tone } from "./audit.js";
-import { getCachedLookup, cacheLookup, track, saveAudit, getAudit, recentAudit, funnel, db } from "./store.js";
+import { getCachedLookup, cacheLookup, track, saveAudit, getAudit, recentAudit, funnel, db, saveInputs, getReport } from "./store.js";
+import { generateReport } from "./report.js";
+import { readFileSync } from "node:fs";
 
 const app = new Hono();
 const PORT = Number(process.env.PORT || 3222);
@@ -77,6 +79,7 @@ app.post("/api/audit", async (c) => {
     const result = await runAudit({ handle, niche, tone: t, profile, images, imageNote: images.length ? `${images.length} recent post images (the grid)` : "none" });
     const id = randomUUID();
     saveAudit({ id, handle, niche, tone: t, source: "api", ref, followers: profile.followers, score: result.score, lowest: lowestCheck(result), result });
+    saveInputs(id, profile, images);
     track("audit_completed", { auditId: id, sid, ref, props: { source: "api", score: result.score } });
     return c.json(respond(id, handle, "api", profile, result));
   } catch (e: any) {
@@ -110,6 +113,7 @@ app.post("/api/audit/screenshots", async (c) => {
     const result = await runAudit({ handle, niche, tone: t, profile: null, images, imageNote: `${images.length} screenshot(s), labelled above` });
     const id = randomUUID();
     saveAudit({ id, handle, niche, tone: t, source: "screenshots", ref, followers: null, score: result.score, lowest: lowestCheck(result), result });
+    saveInputs(id, null, images);
     track("audit_completed", { auditId: id, sid, ref, props: { source: "screenshots", score: result.score } });
     return c.json(respond(id, handle, "screenshots", null, result));
   } catch (e: any) {
@@ -133,7 +137,7 @@ app.post("/api/register", async (c) => {
     },
     profile: { instagram_handle: a?.handle || null, niche: a?.niche || null, instagram_followers: a?.followers ?? null },
     ref, audit_id: a?.id || null,
-    report_url: a ? `${process.env.PUBLIC_URL || ""}/api/report/${a.id}` : null,
+    report_url: a ? `${process.env.PUBLIC_URL || ""}/report/${a.id}` : null,
   };
   const info = db.prepare(`INSERT INTO registrations (email, audit_id, handle, niche, followers, follower_bracket, score, lowest, tone, ref, created_at) VALUES (?,?,?,?,?,?,?,?,?,?,?)`)
     .run(email, a?.id ?? null, a?.handle ?? null, a?.niche ?? null, a?.followers ?? null, payload.tags.audit_follower_bracket, a?.score ?? null, a?.lowest ?? null, a?.tone ?? null, ref, Date.now());
@@ -146,18 +150,32 @@ app.post("/api/register", async (c) => {
       db.prepare("UPDATE registrations SET forward_error = ? WHERE id = ?").run(String(e?.message), info.lastInsertRowid);
     }
   }
+  if (a) generateReport(a.id); // async; the report page waits for it
   track("registered", { auditId: a?.id, sid: clip(b.sid, 64), ref, props: { forwarded: Boolean(hook) } });
   return c.json({ ok: true });
 });
 
 // Full report JSON (for the emailed report / Braze template). Unguessable UUID link.
+// Full report data. Unguessable UUID link (sent by email + shown after registration).
 app.get("/api/report/:id", (c) => {
   const a = getAudit(c.req.param("id"));
   if (!a) return c.json({ error: "not found" }, 404);
-  return c.json({ handle: a.handle, score: a.score, result: a.result, checks: CHECKS });
+  // The full report is the reward for registering: no registration, no report.
+  if (!db.prepare("SELECT 1 FROM registrations WHERE audit_id = ? LIMIT 1").get(a.id)) return c.json({ gated: true }, 403);
+  let rep = getReport(a.id);
+  // Self-heal: start (or restart a stale) generation if someone opens the link.
+  if (!rep || rep.status === "failed" || (rep.status === "pending" && Date.now() - rep.updatedAt > 120_000)) { generateReport(a.id); rep = { status: "pending", body: null, updatedAt: Date.now() }; }
+  return c.json({
+    handle: a.handle, score: a.score, tone: a.tone, result: a.result,
+    checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })),
+    report: { status: rep.status, body: rep.status === "ready" ? rep.body : null },
+    vipUrl: process.env.VIP_CHECKOUT_URL || null,
+  });
 });
+const REPORT_HTML = () => readFileSync("public/report.html", "utf8");
+app.get("/report/:id", (c) => c.html(REPORT_HTML()));
 
-const CLIENT_EVENTS = new Set(["share_clicked", "clip_clicked", "vip_clicked", "vip_purchased", "gate_viewed"]);
+const CLIENT_EVENTS = new Set(["share_clicked", "clip_clicked", "vip_clicked", "vip_purchased", "gate_viewed", "report_viewed", "paste_copied"]);
 app.post("/api/event", async (c) => {
   const b = await c.req.json().catch(() => ({}));
   if (!CLIENT_EVENTS.has(b.name)) return c.json({ ok: false }, 400);

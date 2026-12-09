@@ -1,0 +1,30 @@
+{
+ "intro": "You already do the hardest part: people stop for your hooks and talk back, like the 29 comments on \"What identity are you feeding?\". What's missing is the path after that, so a new visitor can't tell who you help or where to go next.",
+ "firstStep": "Change your name field to \"Jaideep | Hyrox & Fitness Over 40\" (or your real niche) so people searching for it can find you.",
+ "fixes": [
+  {"id": "name", "problem": "Your name field says only \"Jaideep Chagger\", so you don't show up when someone searches \"Hyrox\" or \"fitness coach\".",
+   "steps": ["Pick the 1–2 words your ideal follower would type into search.", "Put them after your name, separated by a | so it stays readable.", "Keep it under 30 characters so it isn't cut off on phones."],
+   "paste": "Jaideep | Hyrox & [Fitness Over 40]", "pasteLabel": "Your new name field"},
+  {"id": "link", "problem": "Your link goes to jaideepchagger.com, a homepage with lots of choices, so most visitors leave without giving you their email.",
+   "steps": ["Make one free thing your Hyrox followers would want, like the plan you're using to go from zero to race day.", "Point your link straight at a one-page sign-up for it.", "Mention it at the end of your next 3 posts: \"Free plan in my bio\"."],
+   "paste": "Zero to Hyrox: the [6-week] plan I used to go from couldn't-run-100m to race day. Free. Get it here ↓", "pasteLabel": "Your link-page headline"},
+  {"id": "proof", "problem": "You show your own wins, like \"7 new personal bests\", but nothing shows you've helped anyone else get a result.",
+   "steps": ["After race day, post your finish time next to where you started (\"couldn't run 100 m\"). That's your first big proof post.", "Ask 2–3 people you've helped, at work or in the gym, for a one-line result you can share.", "Save these into a \"Results\" highlight so they're one tap away."],
+   "paste": "[Number] weeks ago I couldn't run 100 m.\nToday I finished my first Hyrox in [time].\nHere's exactly what changed 👇\n1. [Thing 1]\n2. [Thing 2]\n3. [Thing 3]\nWant the plan? Comment PLAN and I'll send it.", "pasteLabel": "Your race-day proof post"},
+  {"id": "bio", "problem": "Your bio leads with your job (\"Head of @mindvalley Academy\") while your posts are about fitness, and \"Hyrox in 53 days\" is out of date.",
+   "steps": ["Decide who your posts are for. Right now they speak to busy people getting fit from zero.", "Line 1: your story in a few words. Line 2: who you help and the result. Line 3: point to your free plan.", "Update the countdown, or swap it for your race result after race day."],
+   "paste": "Gout, extra weight, couldn't run 100 m → [Hyrox finisher].\nHelping [busy professionals] get fit like it's their biggest project.\nFree Zero-to-Hyrox plan ↓", "pasteLabel": "Your bio, one step further"},
+  {"id": "cta", "problem": "Your posts often end with two asks, like \"Tell me below... and send this to someone\", and none of them start a conversation that leads somewhere.",
+   "steps": ["End each post with one ask only.", "Use a keyword ask once a week (\"Comment PLAN\") so interested people put their hand up.", "Reply to every keyword comment with a DM. That's where followers turn into clients."],
+   "paste": "Want the exact plan I'm using to go from zero to race day? Comment PLAN and I'll DM it to you.", "pasteLabel": "Your one-ask CTA"},
+  {"id": "grid", "problem": "Your grid is one strong theme, the Hyrox countdown, but there's nothing yet that shows what you'd teach someone once the race is over.",
+   "steps": ["Keep the journey posts, they're working.", "Add two more themes so the grid shows you can help, not just share.", "Use the same bold cover style for each theme so a visitor gets it in 5 seconds."],
+   "paste": "1. The journey: training days, race countdown, setbacks.\n2. How-to: one station or habit, explained in 30 seconds.\n3. Mindset: identity, deadlines, \"1% better\".", "pasteLabel": "Your 3 content themes"},
+  {"id": "hooks", "problem": "Your hooks are strong, but some posts start with numbers before the hook, like \"1,163 calories. Max heart rate 180.\", which buries the interesting part.",
+   "steps": ["Lead with the tension or the question, then give the numbers.", "Keep the first line under 10 words.", "Reuse the pattern behind your best post: a short question about who you are."],
+   "paste": "1. \"I ended up on the floor. 23 days before race day.\"\n2. \"I couldn't do a single lunge. Here's what I did instead.\"\n3. \"Gout. Thyroid. Extra weight. I'm racing anyway.\"", "pasteLabel": "3 hooks from your own posts"},
+  {"id": "highlights", "problem": "We couldn't see your highlights. Add a screenshot of the top of your profile to your next audit to score them.",
+   "steps": ["Create 3 highlights in this order: Start here, Results, Free plan.", "\"Start here\" = your story in 3 slides. \"Results\" = your proof posts. \"Free plan\" = a slide pointing to your link.", "Remove any old highlights that don't lead a visitor towards your plan."],
+   "paste": "Start here · Results · Free plan", "pasteLabel": "Your highlight names"}
+ ]
+}
