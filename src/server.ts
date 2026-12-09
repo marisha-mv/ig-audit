@@ -3,7 +3,7 @@ import { serve } from "@hono/node-server";
 import { serveStatic } from "@hono/node-server/serve-static";
 import { randomUUID } from "node:crypto";
 import { CHECKS } from "./checks.js";
-import { lookupHandle, lookupConfigured, fetchGridImages, followerBracket, type Profile } from "./instagram.js";
+import { lookupHandle, lookupConfigured, fetchGridImages, followerBracket, publicProfile, type Profile } from "./instagram.js";
 import { runAudit, type Image, type Tone } from "./audit.js";
 import { getCachedLookup, cacheLookup, track, saveAudit, getAudit, recentAudit, funnel, db, saveInputs, getReport } from "./store.js";
 import { generateReport } from "./report.js";
@@ -29,7 +29,7 @@ function allowed(ip: string) {
 const ipOf = (c: any) => c.req.header("x-forwarded-for")?.split(",")[0].trim() || c.req.header("x-real-ip") || "local";
 
 function respond(id: string, handle: string, source: string, profile: Profile | null, result: any) {
-  return { auditId: id, handle, source, followers: profile?.followers ?? null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })), result };
+  return { auditId: id, handle, source, followers: profile?.followers ?? null, profile: profile ? publicProfile(profile) : null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })), result };
 }
 function lowestCheck(result: any) {
   const scored = result.checks.filter((c: any) => c.score != null).sort((a: any, b: any) => a.score - b.score);
@@ -46,6 +46,38 @@ const FRIENDLY: Record<string, string> = {
 
 // ---- API -------------------------------------------------------------------
 app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })) }));
+
+// Step 0: fast profile lookup, so the page can show their real profile while the audit runs.
+app.post("/api/lookup", async (c) => {
+  const b = await c.req.json().catch(() => ({}));
+  const handle = cleanHandle(b.handle);
+  if (!validHandle(handle)) return c.json({ error: "Enter your Instagram handle, like @yourname." }, 400);
+  let profile: Profile | null = getCachedLookup(handle);
+  if (!profile) {
+    const lk = await lookupHandle(handle);
+    if (!lk.ok) {
+      track("lookup_fallback", { sid: clip(b.sid, 64), ref: clip(b.ref, 80) || null, props: { reason: lk.reason, detail: lk.detail, step: "lookup" } });
+      return c.json({ needScreenshots: true, message: FRIENDLY[lk.reason] || FRIENDLY.error });
+    }
+    profile = lk.profile;
+    cacheLookup(handle, profile);
+  }
+  return c.json({ profile: publicProfile(profile) });
+});
+
+// Image proxy for Instagram CDN images (avatars, grid). Only Meta CDN hosts.
+const IMG_HOSTS = /(^|\.)(cdninstagram\.com|fbcdn\.net)$/i;
+app.get("/api/img", async (c) => {
+  let u: URL;
+  try { u = new URL(c.req.query("u") || ""); } catch { return c.body(null, 400); }
+  if (u.protocol !== "https:" || !IMG_HOSTS.test(u.hostname)) return c.body(null, 400);
+  try {
+    const r = await fetch(u, { signal: AbortSignal.timeout(6000) });
+    const type = (r.headers.get("content-type") || "").split(";")[0];
+    if (!r.ok || !type.startsWith("image/")) return c.body(null, 502);
+    return c.body(await r.arrayBuffer(), 200, { "content-type": type, "cache-control": "public, max-age=3600" });
+  } catch { return c.body(null, 502); }
+});
 
 // Step 1: handle lookup route. Returns an audit, or asks for screenshots.
 app.post("/api/audit", async (c) => {

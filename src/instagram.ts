@@ -25,6 +25,8 @@ export interface Profile {
   biography: string;
   website: string;
   followers: number;
+  following: number | null;
+  avatar: string | null;
   mediaCount: number;
   posts: Post[];
   metrics: Metrics;
@@ -61,7 +63,7 @@ const MEDIA_FIELDS_FULL = "caption,media_type,media_url,thumbnail_url,permalink,
 const MEDIA_FIELDS_SAFE = "caption,media_type,media_url,thumbnail_url,permalink,timestamp,like_count,comments_count";
 
 async function call(handle: string, mediaFields: string) {
-  const fields = `business_discovery.username(${handle}){username,name,biography,website,followers_count,media_count,media.limit(12){${mediaFields}}}`;
+  const fields = `business_discovery.username(${handle}){username,name,biography,website,followers_count,follows_count,media_count,profile_picture_url,media.limit(12){${mediaFields}}}`;
   const url = `${GRAPH}/${process.env.MV_IG_USER_ID}?fields=${encodeURIComponent(fields)}&access_token=${process.env.IG_ACCESS_TOKEN}`;
   const res = await fetch(url, { signal: AbortSignal.timeout(10_000) });
   return (await res.json()) as any;
@@ -99,6 +101,8 @@ export async function lookupHandle(handle: string): Promise<LookupResult> {
         biography: bd.biography || "",
         website: bd.website || "",
         followers: bd.followers_count || 0,
+        following: bd.follows_count ?? null,
+        avatar: bd.profile_picture_url || null,
         mediaCount: bd.media_count || 0,
         posts,
         metrics: computeMetrics(posts, bd.followers_count || 0),
@@ -150,4 +154,15 @@ export async function fetchGridImages(posts: Post[], max = 9): Promise<{ media_t
     } catch { return null; }
   }));
   return out.filter(Boolean) as { media_type: string; data: string }[];
+}
+
+// What the browser gets: display data only. Image URLs go through our /api/img proxy.
+const proxied = (u: string | null) => (u ? `/api/img?u=${encodeURIComponent(u)}` : null);
+export function publicProfile(p: Profile) {
+  return {
+    username: p.username, name: p.name, biography: p.biography, website: p.website,
+    followers: p.followers, following: p.following ?? null, mediaCount: p.mediaCount, avatar: proxied(p.avatar ?? null),
+    grid: p.posts.slice(0, 9).map((x) => ({ img: proxied(x.mediaType === "VIDEO" ? x.thumbnailUrl : x.mediaUrl), video: x.mediaType === "VIDEO", likes: x.likes, comments: x.comments, caption: x.caption.slice(0, 160) })),
+    metrics: { engagementRate: p.metrics.engagementRate, postsPerWeek: p.metrics.postsPerWeek, avgLikes: p.metrics.avgLikes, avgComments: p.metrics.avgComments },
+  };
 }
