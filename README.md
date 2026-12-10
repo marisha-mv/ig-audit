@@ -45,7 +45,7 @@ Handle → Business Discovery lookup (or 3 screenshots) → Claude vision scores
 **You wire**
 1. AI is live on Gemini, so nothing blocks this. Optional: switch to Mindvalley's Claude (see **AI** above).
 2. `REGISTER_WEBHOOK_URL` (+ `REGISTER_WEBHOOK_SECRET`): POST JSON on email capture = `{email, event, source:"instagram_audit", tags:{audit_score, audit_lowest_check, audit_niche, audit_follower_bracket, audit_tone}, profile:{instagram_handle, niche, instagram_followers}, ref, audit_id, report_url}`. Point it at the same registration path the Summit page uses, so leads land in the Summit lists. Braze report email = a button to `report_url`.
-3. **Instagram token (urgent):** the current one is a short Graph Explorer token, so lookups fall back to screenshots when it expires. Extend it to 60 days (Access Token Debugger → Extend) and set Kessel secret `IG_ACCESS_TOKEN`. Production needs a long-lived token (`IG_ACCESS_TOKEN`), and the app should move into Mindvalley's Business Manager + go through App Review for scale.
+3. **Instagram token:** long-lived token set 10 Dec 2026, **expires 7 Feb 2027** (covers the January Summit). Renew before then (Access Token Debugger → Extend → Kessel secret `IG_ACCESS_TOKEN`). For permanence (`IG_ACCESS_TOKEN`), and the app should move into Mindvalley's Business Manager + go through App Review for scale.
 4. `VIP_CHECKOUT_URL` (Osiris) + VIP copy (placeholder in `public/report.html`, const VIP).
 5. Sessions: `src/checks.ts` maps the 8 checks to Jan 2026 talks. Swap for the Jan 2027 lineup + add 30–60s clip URLs.
 6. `SHARE_URL=https://www.mindvalley.com/summit/socialmedia/quiz` so share cards point at mindvalley.com, not the app host.
