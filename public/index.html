@@ -440,7 +440,7 @@ function resultsReady(){
       <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">What's <em>costing you</em> clients</h2>
       <p class="s in" style="font-size:14px;margin-top:8px">Tap any check to see why.</p>
       <div class="board in">${[...rows].sort((a,b)=>(a.score==null)-(b.score==null)||(a.score??0)-(b.score??0)).map(r=>`<details class="acc ${r.id===worst?.id?'worst':''}"${r.id===worst?.id?' open':''}><summary><span>${esc(r.name)}</span><span class="sc" style="background:${col(r.score)}">${r.score==null?'n/a':r.score+'/10'}</span></summary>
-        <div class="accb"><p class="v1">${esc(r.verdict)}</p>${r.why?`<p>${esc(r.why)}</p>`:''}${r.good?`<p class="gd"><b>What good looks like:</b> ${esc(r.good)}</p>`:''}${r.speaker?`<div class="spk"><img src="${esc(r.photo)}" alt=""><span>Learn it live from <b>${esc(r.speaker)}</b><br>Social Media Summit · 8–10 Jan · Virtual</span></div>`:''}</div></details>`).join('')}</div>`},
+        <div class="accb"><p class="v1">${esc(r.verdict)}</p>${r.why?`<p>${esc(r.why)}</p>`:''}${r.good?`<p class="gd"><b>What good looks like:</b> ${esc(r.good)}</p>`:''}${r.speaker?`<div class="spk"><img src="${esc(r.photo)}" alt=""><span>Fixed live at the Summit: <b>${esc(r.session)}</b><br>${esc(r.speaker)} · ${esc(r.day)}</span></div>`:''}</div></details>`).join('')}</div>`},
     worst?{bg:'bg-blue',html:`
       <div class="k in">Your biggest leak</div>
       <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">${esc(SHORT[worst.id])}. <em>Right here.</em></h2>
@@ -463,12 +463,12 @@ function resultsReady(){
     {bg:'bg-blue',html:`
       <div class="k in">Here's the thing</div>
       <h2 class="in">Knowing your leaks is easy. <em>Fixing them is the work.</em></h2>
-      <p class="s in">The people who fixed this at scale are teaching it live, 8–10 January. Three days, virtual, free.</p>
+      <p class="s in">The people who fixed this at scale teach it live, 8–10 January. Three days, virtual, free.</p>
       <div class="faces in">${[...new Map(checks.map(c=>[c.speaker,c.photo])).values()].slice(0,6).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`},
     {bg:'bg-paper',html:`
       <div class="k in">Social Media Summit · 8–10 Jan · Virtual</div>
       <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">${scored.filter(r=>r.id!==fx.id).slice(0,3).every(r=>r.score>=7)?'Good isn\'t viral. <em>Your next level, taught live.</em>':'Your fixes, <em>taught live.</em>'}</h2>
-      <div class="match in">${scored.filter(r=>r.id!==fx.id).slice(0,3).map(r=>`<div class="mrow"><img src="${esc(r.photo)}" alt="${esc(r.speaker)}"><div><div class="lk1">${esc(SHORT[r.id])} <i style="background:${col(r.score)}">${r.score}/10</i></div><div class="ses">Learn it live from ${esc(r.speaker)}</div><div class="by">${esc(r.cred)}</div></div></div>`).join('')}</div>
+      <div class="match in">${scored.filter(r=>r.id!==fx.id).slice(0,3).map(r=>`<div class="mrow"><img src="${esc(r.photo)}" alt="${esc(r.speaker)}"><div><div class="lk1">${esc(SHORT[r.id])} <i style="background:${col(r.score)}">${r.score}/10</i></div><div class="ses">${esc(r.session)}</div><div class="by">${esc(r.speaker)} · ${esc(r.day)}</div></div></div>`).join('')}</div>
       <div class="facts in"><span>8–10 Jan</span><span>3 days</span><span>Virtual</span><span>Free</span></div>`},
     {bg:'bg-ink',lock:true,html:`
       <div class="k in">One step</div>
@@ -476,10 +476,10 @@ function resultsReady(){
       <ul class="stack in">
         <li><span>Your full fix list for ${esc(handle?'@'+handle:'your account')}, written today: steps plus text to paste</span></li>
         <li><span>A free seat at the Mindvalley Social Media Summit, live and virtual, 8–10 January</span></li>
-        <li><span>Live with the speakers matched to your leaks, including ${esc([...new Set(rest.map(r=>r.speaker))].slice(0,3).join(', '))}</span></li>
+        <li><span>The ${new Set(rest.map(r=>r.session)).size} sessions matched to your leaks, live from 9am Dubai / 5am London each day, with a replay for the Americas</span></li>
       </ul>
       <form class="in" id="gate" novalidate><div class="em"><input id="email" type="email" placeholder="Your email" autocomplete="email" inputmode="email" aria-label="Your email"><button class="btn" id="gatebtn" type="submit">Save my seat</button></div>
-      <div class="gm" id="gmsg" role="status" aria-live="polite">Free. No card. We'll email your fixes too.</div></form>
+      <div class="gm" id="gmsg" role="status" aria-live="polite">Free. No card. Your fixes open straight away.</div></form>
       <div class="in" id="done" hidden><a class="btn butter" id="reportbtn" href="#">Open my full report →</a></div>
       <button class="again in" id="again" type="button">Rate another account</button>`,
       mount(el){

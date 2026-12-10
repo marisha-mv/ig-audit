@@ -154,11 +154,11 @@ function render(d){
         <p class="problem">${esc(f.problem)}</p>
         ${f.steps.length?`<ol class="steps">${f.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>`:''}
         ${f.paste?`<div class="paste"><small>${esc(f.pasteLabel||'Ready to paste')}</small><div>${esc(f.paste)}</div><button class="btn butter copy" type="button" data-copy="${esc(c.id)}">Copy this</button></div>`:''}
-        <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>Learn it live from <b>${esc(c.speaker||'')}</b> · Social Media Summit, 8–10 Jan, virtual</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
+        <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>At the Summit: <b>${esc(c.session)}</b> · ${esc(c.speaker||'')}, ${esc(c.day||'')}</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
       </article>`}).join('')}</div>`
     :`<div class="wait"><div class="spin"></div><p><b>Writing your full report...</b><br>About 30 seconds. You can stay here, or find it in your inbox.</p></div><div class="list" style="padding-top:10px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`}
     ${ready?`<section class="summit"><span class="tag2">Free · Virtual</span><h2>Fix the rest <em>live.</em></h2>
-      <p>Mindvalley Social Media Summit · <b>8–10 January</b>. The speakers matched to your fixes teach them live, for three days.</p>
+      <p>Mindvalley Social Media Summit · <b>8–10 January</b> · virtual and free. Live from 9am Dubai / 5am London each day, with a replay timed for the Americas.</p>
       <div class="faces2">${[...new Map(d.checks.filter(c=>c.photo).map(c=>[c.speaker,c])).values()].map(c=>`<span><img src="${esc(c.photo)}" alt="">${esc(c.speaker.split(' ')[0])}</span>`).join('')}</div>
       <a class="btn" id="summitbtn" href="https://www.mindvalley.com/summit/socialmedia?utm_source=ig_audit&utm_medium=report&utm_campaign=sms2027" target="_top">Claim my free Summit seat →</a></section>`:''}
     ${ready&&d.offer?`<section class="vip" id="offer"><div class="grain"></div><span class="tag">${d.offer.active?'One-time offer':'The 7-Figure Creator'}</span>
