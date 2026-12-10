@@ -421,7 +421,7 @@ function resultsReady(){
       <p class="lab in">To this</p><div class="after in">${esc(fx.after)}</div>
       <div class="in"><button class="btn butter copy" id="copyfix" type="button">Copy my new ${esc((SHORT[fx.id]||'text').replace(/^Your /,''))}</button></div>`,
       mount(el){el.querySelector('#copyfix').onclick=async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(fx.after);e.target.textContent='Copied ✓';ev('paste_copied',{check:fx.id,from:'free'})}catch(_){}}}},
-    {bg:'bg-lilac',html:`
+    {bg:'bg-lilac',share:true,html:`
       <div class="k in">Dare your followers</div>
       <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">Post your score. <em>Watch them check theirs.</em></h2>
       <div class="card in" id="cardwrap"><img id="cardimg" alt="Your shareable score card"></div>
@@ -456,8 +456,7 @@ function resultsReady(){
           el.querySelector('#gatebtn').disabled=true;
           try{const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,auditId:last.auditId,sid,ref})});const d=await r.json();
             if(!r.ok){g.textContent=d.error||'Please try again.';return}
-            el.querySelector('#gate').hidden=true;el.querySelector('#done').hidden=false;
-            el.querySelector('#reportbtn').href='/report/'+encodeURIComponent(last.auditId)+(ref?'?ref='+encodeURIComponent(ref):'');
+            showDone(handle);
           }catch(_){g.textContent='Please try again.'}finally{el.querySelector('#gatebtn').disabled=false}};
         el.querySelector('#again').onclick=e=>{e.stopPropagation();closeStory();$('#handle').value='';$('#handle').focus()};
       }},
@@ -465,6 +464,26 @@ function resultsReady(){
   S[0].lock=false;ready=true;build();
   // advance from scan to the guess with a beat
   setTimeout(()=>go(1),350);
+}
+// Final screen after the email: a clear "done" moment and one obvious next step.
+function showDone(handle){
+  const url='/report/'+encodeURIComponent(last.auditId)+(ref?'?ref='+encodeURIComponent(ref):'');
+  const shareIdx=S.findIndex(x=>x.share);
+  S.push({bg:'bg-butter',lock:true,html:`
+    <div class="k in">Done ✓</div>
+    <h2 class="in">Your 8 fixes are <em>ready.</em></h2>
+    <p class="s in">Every fix for ${esc(handle?'@'+handle:'your account')}, with the text to paste today. The Summit speakers go deeper on each one, live in January.</p>
+    <div class="in" style="display:grid;gap:12px;margin-top:26px">
+      <a class="btn" id="openReport" href="${url}">Open my full report →</a>
+      ${shareIdx>=0?'<button class="btn light" id="shareAgain" type="button">Share my score</button>':''}
+    </div>
+    <button class="again in" id="again2" type="button" style="margin-top:20px">Rate another account</button>`,
+    mount(el){
+      el.querySelector('#shareAgain')?.addEventListener('click',e=>{e.stopPropagation();go(shareIdx)});
+      el.querySelector('#again2').onclick=e=>{e.stopPropagation();closeStory();$('#handle').value='';$('#handle').focus()};
+    }});
+  S.forEach(x=>x.lock=false);S[S.length-1].lock=true; // the email is in, so unlock the earlier screens
+  build();go(S.length-1);
 }
 function profileCard(p,worstId){
   if(!p)return shotUrl?`<div class="ph"><img class="shotimg" src="${esc(shotUrl)}" alt="Your profile"></div>`:'';
