@@ -88,6 +88,11 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 .tgrid img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--white)}
 .tgrid blockquote{margin:0;font-size:15px;line-height:1.4;font-weight:500}.tgrid cite{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:5px;font-weight:400}
 @media(max-width:640px){.tgrid{grid-template-columns:1fr}}
+.summit{margin:30px 0 0;background:var(--butter);border:var(--line);border-radius:32px;padding:clamp(22px,4vw,36px);box-shadow:var(--pop)}
+.summit .tag2{display:inline-block;background:var(--white);border:var(--line);border-radius:999px;padding:4px 12px;font-weight:700;font-size:13px;transform:rotate(-2deg);margin-bottom:12px}
+.summit h2{font-size:clamp(32px,5vw,46px)}.summit p{font-size:18px;margin:12px 0 18px}
+.faces2{display:flex;flex-wrap:wrap;gap:14px;margin:0 0 22px}.faces2 span{display:grid;justify-items:center;gap:4px;font-size:12.5px;font-weight:600}
+.faces2 img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2.5px solid var(--ink);box-shadow:3px 3px 0 var(--ink)}
 .err{text-align:center;padding:90px 18px;font-size:18px}
 .err .btn{margin-top:18px}
 footer{border-top:1.5px solid rgba(25,21,34,.12);padding:20px max(5vw,18px);font-size:13px;opacity:.7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -135,7 +140,7 @@ function render(d){
   const av=d.avatar?`<img src="${esc(d.avatar)}" alt="">`:esc((d.handle||'?')[0].toUpperCase());
   $('#app').innerHTML=`
   <section class="top"><div class="grain"></div><div class="dots"></div><div class="wrap">
-    <div class="bar"><a href="https://www.mindvalley.com/" aria-label="Mindvalley"><img src="/brand/mindvalley-wordmark-white.png" alt="Mindvalley"></a><span>Social Media Summit · January</span></div>
+    <div class="bar"><a href="https://www.mindvalley.com/" aria-label="Mindvalley"><img src="/brand/mindvalley-wordmark-white.png" alt="Mindvalley"></a><span>Social Media Summit · 8–10 Jan · Virtual</span></div>
     <div class="who"><div class="av">${av}</div><div><div style="font-weight:600">${d.handle?'@'+esc(d.handle):'Your account'}</div></div><span class="score">${sc}/100</span></div>
     <h1>Your full fix. <em>All eight.</em></h1>
     <p>${ready?esc(rep.intro):esc(R.headline)}</p>
@@ -149,9 +154,13 @@ function render(d){
         <p class="problem">${esc(f.problem)}</p>
         ${f.steps.length?`<ol class="steps">${f.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>`:''}
         ${f.paste?`<div class="paste"><small>${esc(f.pasteLabel||'Ready to paste')}</small><div>${esc(f.paste)}</div><button class="btn butter copy" type="button" data-copy="${esc(c.id)}">Copy this</button></div>`:''}
-        <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>Go deeper at the Summit: <b>${esc(String(c.session).split(' · ')[0])}</b> with ${esc(c.speaker||'')}</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
+        <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>Learn it live from <b>${esc(c.speaker||'')}</b> · Social Media Summit, 8–10 Jan, virtual</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
       </article>`}).join('')}</div>`
     :`<div class="wait"><div class="spin"></div><p><b>Writing your full report...</b><br>About 30 seconds. You can stay here, or find it in your inbox.</p></div><div class="list" style="padding-top:10px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`}
+    ${ready?`<section class="summit"><span class="tag2">Free · Virtual</span><h2>Fix the rest <em>live.</em></h2>
+      <p>Mindvalley Social Media Summit · <b>8–10 January</b>. The speakers matched to your fixes teach them live, for three days.</p>
+      <div class="faces2">${[...new Map(d.checks.filter(c=>c.photo).map(c=>[c.speaker,c])).values()].map(c=>`<span><img src="${esc(c.photo)}" alt="">${esc(c.speaker.split(' ')[0])}</span>`).join('')}</div>
+      <a class="btn" id="summitbtn" href="https://www.mindvalley.com/summit/socialmedia?utm_source=ig_audit&utm_medium=report&utm_campaign=sms2027" target="_top">Claim my free Summit seat →</a></section>`:''}
     ${ready&&d.offer?`<section class="vip" id="offer"><div class="grain"></div><span class="tag">${d.offer.active?'One-time offer':'The 7-Figure Creator'}</span>
       <h2>Turn followers into revenue. <em>For life.</em></h2>
       <p>${esc(d.offer.teacher)}'s <b>${esc(d.offer.product)}</b>: lifetime access, one payment.</p>
@@ -166,6 +175,7 @@ function render(d){
   if(ready){
     for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText(fx[b.dataset.copy].paste);b.textContent='Copied ✓';ev('paste_copied',{check:b.dataset.copy})}catch(e){}};
     $('#vipbtn')?.addEventListener('click',()=>ev('vip_clicked',{from:'report'}));
+    $('#summitbtn')?.addEventListener('click',()=>ev('summit_clicked',{from:'report'}));
     $('#offerbtn')?.addEventListener('click',()=>ev('vip_clicked',{from:'report',offer:'7fc',price:d.offer.price}));
     const cd=document.querySelector('[data-cd]');if(cd){const tick=()=>{const ms=+cd.dataset.cd-Date.now();if(ms<=0){document.querySelector('#offer')?.remove();return}const h=Math.floor(ms/3.6e6),m=Math.floor(ms%3.6e6/6e4),x=Math.floor(ms%6e4/1e3);cd.textContent=`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`};tick();clearInterval(window.__cd);window.__cd=setInterval(tick,1000)}
     if(!viewed){viewed=true;ev('report_viewed')}

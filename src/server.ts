@@ -211,7 +211,7 @@ app.get("/api/report/:id", (c) => {
 const REPORT_HTML = () => readFileSync("public/report.html", "utf8");
 app.get("/report/:id", (c) => c.html(REPORT_HTML()));
 
-const CLIENT_EVENTS = new Set(["share_clicked", "clip_clicked", "vip_clicked", "vip_purchased", "gate_viewed", "report_viewed", "paste_copied"]);
+const CLIENT_EVENTS = new Set(["share_clicked", "clip_clicked", "vip_clicked", "vip_purchased", "gate_viewed", "report_viewed", "paste_copied", "summit_clicked"]);
 app.post("/api/event", async (c) => {
   const b = await c.req.json().catch(() => ({}));
   if (!CLIENT_EVENTS.has(b.name)) return c.json({ ok: false }, 400);
