@@ -94,7 +94,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 /* ================= STORY ================= */
 .story{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--ink);transition:background .6s var(--ease)}
 .story .dots{inset:0;color:rgba(251,247,240,.5);opacity:.08}
-.stage{position:relative;width:min(440px,100vw);height:min(880px,100dvh);border-radius:34px;overflow:hidden;border:var(--line);box-shadow:10px 10px 0 rgba(0,0,0,.35)}
+.stage{container-type:inline-size;position:relative;width:min(440px,100vw);height:min(880px,100dvh);border-radius:34px;overflow:hidden;border:var(--line);box-shadow:10px 10px 0 rgba(0,0,0,.35)}
 @media(max-width:520px){.stage{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}}
 /* wide but short windows (laptops, embedded frames): keep the card, use the full height */
 @media(min-width:521px) and (max-height:900px){.stage{height:calc(100dvh - 24px);width:min(440px,calc((100dvh - 24px)*.56),100vw);min-width:340px;border-radius:26px}}
@@ -109,7 +109,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .scr.on{opacity:1;pointer-events:auto}
 .scr>*{position:relative;z-index:1}
 .scr .k{font-weight:600;font-size:15px;margin-bottom:12px;opacity:.75}
-.scr h2{font-weight:500;font-size:clamp(36px,10.5vw,50px);line-height:1;letter-spacing:-.04em;margin:0;text-wrap:balance}
+.scr h2{overflow-wrap:anywhere;font-weight:500;font-size:clamp(28px,11.5cqi,50px);line-height:1;letter-spacing:-.04em;margin:0;text-wrap:balance}
 .scr p.s{font-size:17px;margin:16px 0 0;opacity:.85}
 .scr.on .in{animation:rise .7s var(--ease) both}
 .scr.on .in:nth-child(2){animation-delay:.12s}.scr.on .in:nth-child(3){animation-delay:.24s}.scr.on .in:nth-child(4){animation-delay:.36s}.scr.on .in:nth-child(5){animation-delay:.48s}
@@ -141,7 +141,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .choice:hover{transform:translate(-2px,-2px);box-shadow:6px 6px 0 var(--ink)}
 .choice small{font-size:14px;font-weight:500;opacity:.6}
 /* reveal */
-.big{font-weight:500;font-size:clamp(150px,52vw,230px);line-height:.85;letter-spacing:-.07em;margin:6px 0 0;font-variant-numeric:tabular-nums}
+.big{font-weight:500;font-size:clamp(110px,52cqi,230px);line-height:.85;letter-spacing:-.07em;margin:6px 0 0;font-variant-numeric:tabular-nums}
 .big small{font-size:.22em;letter-spacing:0;font-weight:600;margin-left:6px}
 .verd{display:inline-block;margin-top:22px;background:var(--white);border:var(--line);border-radius:999px;padding:8px 16px;font-weight:700;box-shadow:var(--pop-sm);transform:rotate(-3deg)}
 /* best */
@@ -193,6 +193,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .oq img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)}
 .oq blockquote{margin:0;font-size:14.5px;line-height:1.4;font-weight:500}.oq cite{display:block;font-style:normal;font-size:12px;opacity:.65;margin-top:4px;font-weight:400}
 .obtn{width:100%}
+.hdl{display:block;font-size:.6em;margin-top:6px;overflow-wrap:anywhere}
 /* checks accordion */
 .acc{border-radius:16px;background:rgba(251,247,240,.1);border:1.5px solid rgba(251,247,240,.2);overflow:hidden}
 .acc summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:11px 14px;font-weight:500;font-size:15px;cursor:pointer}
@@ -379,6 +380,7 @@ function go(i){
   [...$('#bars').children].forEach((b,j)=>b.classList.toggle('done',j<=i));
   $('#story').style.background=({'bg-blue':'#1a3bb8','bg-lilac':'#9d8ad6','bg-coral':'#d9473a','bg-paper':'#cfc6b8','bg-butter':'#c7cf7d','bg-ink':'#140818'})[S[i].bg]||'var(--ink)';
   S[i].enter?.($(`.scr[data-i="${i}"]`));
+  fitHeads($(`.scr[data-i="${i}"]`));
   $('#prev').hidden=i===0||!ready;$('#next').hidden=i>=S.length-1||!!S[i].lock||!ready;
 }
 const next=()=>{if(ready)go(cur+1)},prev=()=>{if(ready)go(cur-1)};
@@ -394,7 +396,7 @@ function scanScreen(){
   const p=profileNow;
   return {bg:'bg-blue',lock:true,html:`
     <div class="scanwrap in"><div class="ring"></div><div class="ava">${p?avaHTML(p):(shotUrl?`<img src="${esc(shotUrl)}" alt="">`:'?')}</div></div>
-    <h2 class="in" style="text-align:center">Reading <em>${esc(p?'@'+p.username:handleNow?'@'+handleNow:'your profile')}</em></h2>
+    <h2 class="in" style="text-align:center">Reading<em class="hdl">${esc(p?'@'+p.username:handleNow?'@'+handleNow:'your profile')}</em></h2>
     <div class="ticker in" id="ticker">${TICKS[0]}...</div>
     ${p?`<div class="stat3 in"><span>${fmt(p.followers)} followers</span><span>${fmt(p.mediaCount)} posts</span></div>`:''}`,
     enter(){let i=0;clearInterval(tickT);tickT=setInterval(()=>{i=(i+1)%TICKS.length;const t=$('#ticker');if(t)t.textContent=TICKS[i]+'...'},1700)}};
@@ -434,25 +436,25 @@ function resultsReady(){
       <p class="quote in">${esc(best.verdict)}</p>`}:null,
     {bg:'bg-ink',html:`
       <div class="k in">Your 8 checks</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">What's <em>costing you</em> clients</h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">What's <em>costing you</em> clients</h2>
       <p class="s in" style="font-size:14px;margin-top:8px">Tap any check to see why.</p>
       <div class="board in">${[...rows].sort((a,b)=>(a.score==null)-(b.score==null)||(a.score??0)-(b.score??0)).map(r=>`<details class="acc ${r.id===worst?.id?'worst':''}"${r.id===worst?.id?' open':''}><summary><span>${esc(r.name)}</span><span class="sc" style="background:${col(r.score)}">${r.score==null?'n/a':r.score+'/10'}</span></summary>
         <div class="accb"><p class="v1">${esc(r.verdict)}</p>${r.why?`<p>${esc(r.why)}</p>`:''}${r.good?`<p class="gd"><b>What good looks like:</b> ${esc(r.good)}</p>`:''}${r.speaker?`<div class="spk"><img src="${esc(r.photo)}" alt=""><span>Fixed live at the Summit by <b>${esc(r.speaker)}</b><br>${esc(String(r.session).split(' · ')[0])}</span></div>`:''}</div></details>`).join('')}</div>`},
     worst?{bg:'bg-blue',html:`
       <div class="k in">Your biggest leak</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">${esc(SHORT[worst.id])}. <em>Right here.</em></h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">${esc(SHORT[worst.id])}. <em>Right here.</em></h2>
       <div class="in">${profileCard(p,worst.id)}</div>
       <p class="s in" style="font-size:15px">${esc(worst.verdict)}</p>`}:null,
     {bg:'bg-paper',html:`
       <div class="k in">Your free fix · ${esc(fc?.name||'')}</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">Paste this <em>today.</em></h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">Paste this <em>today.</em></h2>
       ${fx.before?`<p class="lab in">Change this</p><div class="before in"><s>${esc(fx.before)}</s></div>`:''}
       <p class="lab in">To this</p><div class="after in">${esc(fx.after)}</div>
       <div class="in"><button class="btn butter copy" id="copyfix" type="button">Copy my new ${esc((SHORT[fx.id]||'text').replace(/^Your /,''))}</button></div>`,
       mount(el){el.querySelector('#copyfix').onclick=async e=>{e.stopPropagation();try{await navigator.clipboard.writeText(fx.after);e.target.textContent='Copied ✓';ev('paste_copied',{check:fx.id,from:'free'})}catch(_){}}}},
     {bg:'bg-lilac',share:true,html:`
       <div class="k in">Dare your followers</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">Post your score. <em>Watch them check theirs.</em></h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">Post your score. <em>Watch them check theirs.</em></h2>
       <div class="card in" id="cardwrap"><img id="cardimg" alt="Your shareable score card"></div>
       <div class="acts in"><button class="btn" id="shareBtn" type="button">Share to my story</button><button class="btn light" id="dlBtn" type="button">Save image</button></div>`,
       enter(el){makeCard(sc,R.headline,handle,p).then(u=>{el.querySelector('#cardimg').src=u})},
@@ -464,12 +466,12 @@ function resultsReady(){
       <div class="faces in">${[...new Map(checks.map(c=>[c.speaker,c.photo])).values()].slice(0,6).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`},
     {bg:'bg-paper',html:`
       <div class="k in">Mindvalley Social Media Summit · January</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">${scored.filter(r=>r.id!==fx.id).slice(0,3).every(r=>r.score>=7)?'Good isn\'t viral. <em>Your next level, taught live.</em>':'Your fixes, <em>taught live.</em>'}</h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,40px)">${scored.filter(r=>r.id!==fx.id).slice(0,3).every(r=>r.score>=7)?'Good isn\'t viral. <em>Your next level, taught live.</em>':'Your fixes, <em>taught live.</em>'}</h2>
       <div class="match in">${scored.filter(r=>r.id!==fx.id).slice(0,3).map(r=>`<div class="mrow"><img src="${esc(r.photo)}" alt="${esc(r.speaker)}"><div><div class="lk1">${esc(SHORT[r.id])} <i style="background:${col(r.score)}">${r.score}/10</i></div><div class="ses">${esc(String(r.session).split(' · ')[0])}</div><div class="by">${esc(r.speaker)} · ${esc(r.cred)}</div></div></div>`).join('')}</div>
       <div class="facts in"><span>9 speakers</span><span>3 days</span><span>Live online</span><span>Free</span></div>`},
     {bg:'bg-ink',lock:true,html:`
       <div class="k in">One step</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,42px)">Save your free seat. <em>Get all 8 fixes.</em></h2>
+      <h2 class="in" style="font-size:clamp(30px,9.2cqi,42px)">Save your free seat. <em>Get all 8 fixes.</em></h2>
       <ul class="stack in">
         <li><span>Your full fix list for ${esc(handle?'@'+handle:'your account')}, written today: steps plus text to paste</span></li>
         <li><span>A free seat at the Mindvalley Social Media Summit, live online in January</span></li>
@@ -539,6 +541,7 @@ function startOffer(el,o){
     tq=(tq+1)%o.testimonials.length;const t=o.testimonials[tq];fig.classList.add('fade');setTimeout(()=>{fig.querySelector('img').src=t.photo;fig.querySelector('blockquote').innerHTML=`“${esc(t.quote)}”<cite>${esc(t.name)} · ${esc(t.role)}</cite>`;fig.classList.remove('fade')},250)},4500);
   el.querySelector('[data-offer]')?.addEventListener('click',e=>{e.stopPropagation();ev('vip_clicked',{offer:'7fc',price:o.price})});
 }
+function fitHeads(el){requestAnimationFrame(()=>el?.querySelectorAll('h2,.big').forEach(h=>{h.style.fontSize='';let f=parseFloat(getComputedStyle(h).fontSize),n=0;while(h.scrollWidth>h.clientWidth+1&&f>20&&n++<40){f-=2;h.style.fontSize=f+'px'}}))}
 function profileCard(p,worstId){
   if(!p)return shotUrl?`<div class="ph"><img class="shotimg" src="${esc(shotUrl)}" alt="Your profile"></div>`:'';
   const elFor={name:'name',bio:'bio',link:'link',highlights:'grid',grid:'grid',hooks:'grid',cta:'grid',proof:'grid'}[worstId]||'bio';
