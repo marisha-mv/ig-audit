@@ -29,7 +29,7 @@ function allowed(ip: string) {
 const ipOf = (c: any) => c.req.header("x-forwarded-for")?.split(",")[0].trim() || c.req.header("x-real-ip") || "local";
 
 function respond(id: string, handle: string, source: string, profile: Profile | null, result: any) {
-  return { auditId: id, handle, source, followers: profile?.followers ?? null, profile: profile ? publicProfile(profile) : null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })), result };
+  return { auditId: id, handle, source, followers: profile?.followers ?? null, profile: profile ? publicProfile(profile) : null, checks: CHECKS.map(({ id, name, session, clipUrl, speaker, cred, photo }) => ({ id, name, session, clipUrl, speaker, cred, photo })), result };
 }
 function lowestCheck(result: any) {
   const scored = result.checks.filter((c: any) => c.score != null).sort((a: any, b: any) => a.score - b.score);
@@ -45,7 +45,7 @@ const FRIENDLY: Record<string, string> = {
 };
 
 // ---- API -------------------------------------------------------------------
-app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, shareUrl: process.env.SHARE_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })) }));
+app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, shareUrl: process.env.SHARE_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl, speaker, cred, photo }) => ({ id, name, session, clipUrl, speaker, cred, photo })) }));
 
 // Step 0: fast profile lookup, so the page can show their real profile while the audit runs.
 app.post("/api/lookup", async (c) => {
@@ -200,7 +200,7 @@ app.get("/api/report/:id", (c) => {
   return c.json({
     handle: a.handle, score: a.score, tone: a.tone, result: a.result,
     avatar: (() => { const p = a.handle ? getCachedLookup(a.handle) : null; return p ? publicProfile(p).avatar : null; })(),
-    checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })),
+    checks: CHECKS.map(({ id, name, session, clipUrl, speaker, cred, photo }) => ({ id, name, session, clipUrl, speaker, cred, photo })),
     report: { status: rep.status, body: rep.status === "ready" ? rep.body : null },
     vipUrl: process.env.VIP_CHECKOUT_URL || null,
   });

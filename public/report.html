@@ -142,7 +142,7 @@ function render(d){
         <p class="problem">${esc(f.problem)}</p>
         ${f.steps.length?`<ol class="steps">${f.steps.map(s=>`<li><span>${esc(s)}</span></li>`).join('')}</ol>`:''}
         ${f.paste?`<div class="paste"><small>${esc(f.pasteLabel||'Ready to paste')}</small><div>${esc(f.paste)}</div><button class="btn butter copy" type="button" data-copy="${esc(c.id)}">Copy this</button></div>`:''}
-        <div class="deeper"><span>Go deeper at the Summit in <b>${esc(c.session)}</b></span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
+        <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>Go deeper at the Summit: <b>${esc(String(c.session).split(' · ')[0])}</b> with ${esc(c.speaker||'')}</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
       </article>`}).join('')}</div>`
     :`<div class="wait"><div class="spin"></div><p><b>Writing your full report...</b><br>About 30 seconds. You can stay here, or find it in your inbox.</p></div><div class="list" style="padding-top:10px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`}
     ${ready&&d.vipUrl?`<section class="vip"><div class="grain"></div><span class="tag">VIP</span><h2>${VIP.headline}</h2><p>${esc(VIP.body)}</p>

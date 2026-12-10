@@ -182,6 +182,22 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .card{width:min(250px,64vw);aspect-ratio:9/16;margin:6px auto 0;border:var(--line);border-radius:22px;box-shadow:var(--pop);overflow:hidden;background:var(--coral)}
 .card img{width:100%;height:100%;display:block}
 .acts{display:grid;gap:10px;margin-top:20px}
+/* summit bridge */
+.match{display:grid;gap:10px;margin-top:18px}
+.mrow{display:grid;grid-template-columns:58px minmax(0,1fr);gap:12px;align-items:center;background:var(--white);border:var(--line);border-radius:20px;padding:10px 12px;box-shadow:var(--pop-sm)}
+.mrow img{width:58px;height:58px;border-radius:50%;object-fit:cover;border:2px solid var(--ink);display:block;background:var(--lilac)}
+.mrow .lk1{font-size:12.5px;font-weight:700;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
+.mrow .lk1 i{font-style:normal;border:1.5px solid var(--ink);border-radius:999px;padding:0 7px;font-size:11.5px}
+.mrow .ses{font-weight:600;font-size:14.5px;line-height:1.25;margin:3px 0 2px}
+.mrow .by{font-size:12.5px;opacity:.7;line-height:1.3}
+.facts{display:flex;flex-wrap:wrap;gap:8px;margin-top:16px}
+.facts span{border:2px solid currentColor;border-radius:999px;padding:5px 12px;font-weight:700;font-size:13px}
+.faces{display:flex;margin-top:22px}
+.faces img{width:54px;height:54px;border-radius:50%;object-fit:cover;border:2.5px solid var(--ink);margin-left:-12px;background:var(--lilac);box-shadow:3px 3px 0 var(--ink)}
+.faces img:first-child{margin-left:0}
+.stack{list-style:none;margin:18px 0;padding:0;display:grid;gap:10px}
+.stack li{display:grid;grid-template-columns:26px 1fr;gap:10px;font-size:15.5px;line-height:1.35}
+.stack li::before{content:"✦";color:var(--butter);font-size:18px;line-height:1.2}
 /* unlock */
 .locks{display:grid;gap:7px;margin:18px 0}
 .locks div{display:flex;justify-content:space-between;align-items:center;gap:10px;background:rgba(251,247,240,.12);border:1.5px solid rgba(251,247,240,.25);border-radius:14px;padding:10px 14px;font-weight:500;font-size:14.5px}
@@ -412,12 +428,26 @@ function resultsReady(){
       <div class="acts in"><button class="btn" id="shareBtn" type="button">Share to my story</button><button class="btn light" id="dlBtn" type="button">Save image</button></div>`,
       enter(el){makeCard(sc,R.headline,handle,p).then(u=>{el.querySelector('#cardimg').src=u})},
       mount(el){el.querySelector('#shareBtn').onclick=e=>{e.stopPropagation();shareCard()};el.querySelector('#dlBtn').onclick=e=>{e.stopPropagation();saveCard()}}},
-    {bg:'bg-ink',lock:true,html:`
+    {bg:'bg-blue',html:`
+      <div class="k in">Here's the thing</div>
+      <h2 class="in">Knowing your leaks is easy. <em>Fixing them is the work.</em></h2>
+      <p class="s in">The people who fixed this at scale are teaching it live in January. Three days, online, free.</p>
+      <div class="faces in">${[...new Map(checks.map(c=>[c.speaker,c.photo])).values()].slice(0,6).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`},
+    {bg:'bg-paper',html:`
       <div class="k in">Mindvalley Social Media Summit · January</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,42px)">${rest.length} more fixes. <em>Written for you.</em></h2>
-      <div class="locks in">${rest.map(r=>`<div>${esc(r.name)}</div>`).join('')}</div>
-      <form class="in" id="gate" novalidate><div class="em"><input id="email" type="email" placeholder="Your email" autocomplete="email" inputmode="email" aria-label="Your email"><button class="btn" id="gatebtn" type="submit">Unlock free</button></div>
-      <div class="gm" id="gmsg" role="status" aria-live="polite">Saves your free seat at the Summit, where the speakers show you how.</div></form>
+      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">Your fixes, <em>taught live.</em></h2>
+      <div class="match in">${scored.filter(r=>r.id!==fx.id).slice(0,3).map(r=>`<div class="mrow"><img src="${esc(r.photo)}" alt="${esc(r.speaker)}"><div><div class="lk1">${esc(SHORT[r.id])} <i style="background:${col(r.score)}">${r.score}/10</i></div><div class="ses">${esc(String(r.session).split(' · ')[0])}</div><div class="by">${esc(r.speaker)} · ${esc(r.cred)}</div></div></div>`).join('')}</div>
+      <div class="facts in"><span>9 speakers</span><span>3 days</span><span>Live online</span><span>Free</span></div>`},
+    {bg:'bg-ink',lock:true,html:`
+      <div class="k in">One step</div>
+      <h2 class="in" style="font-size:clamp(30px,8.5vw,42px)">Save your free seat. <em>Get all 8 fixes.</em></h2>
+      <ul class="stack in">
+        <li><span>Your full fix list for ${esc(handle?'@'+handle:'your account')}, written today: steps plus text to paste</span></li>
+        <li><span>A free seat at the Mindvalley Social Media Summit, live online in January</span></li>
+        <li><span>The ${new Set(rest.map(r=>r.session)).size} Summit sessions matched to your leaks, taught by the speakers above</span></li>
+      </ul>
+      <form class="in" id="gate" novalidate><div class="em"><input id="email" type="email" placeholder="Your email" autocomplete="email" inputmode="email" aria-label="Your email"><button class="btn" id="gatebtn" type="submit">Save my seat</button></div>
+      <div class="gm" id="gmsg" role="status" aria-live="polite">Free. No card. We'll email your fixes too.</div></form>
       <div class="in" id="done" hidden><a class="btn butter" id="reportbtn" href="#">Open my full report →</a></div>
       <button class="again in" id="again" type="button">Rate another account</button>`,
       mount(el){
