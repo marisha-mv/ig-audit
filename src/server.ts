@@ -7,6 +7,7 @@ import { lookupHandle, lookupConfigured, fetchGridImages, followerBracket, publi
 import { runAudit, type Image, type Tone } from "./audit.js";
 import { getCachedLookup, cacheLookup, track, saveAudit, getAudit, recentAudit, funnel, db, saveInputs, getReport } from "./store.js";
 import { generateReport } from "./report.js";
+import { offerFor } from "./offer.js";
 import { readFileSync } from "node:fs";
 
 const app = new Hono();
@@ -184,7 +185,7 @@ app.post("/api/register", async (c) => {
   }
   if (a) generateReport(a.id); // async; the report page waits for it
   track("registered", { auditId: a?.id, sid: clip(b.sid, 64), ref, props: { forwarded: Boolean(hook) } });
-  return c.json({ ok: true });
+  return c.json({ ok: true, offer: offerFor(a?.created_at) });
 });
 
 // Full report JSON (for the emailed report / Braze template). Unguessable UUID link.
@@ -203,6 +204,7 @@ app.get("/api/report/:id", (c) => {
     checks: CHECKS.map(({ id, name, session, clipUrl, speaker, cred, photo, good }) => ({ id, name, session, clipUrl, speaker, cred, photo, good })),
     report: { status: rep.status, body: rep.status === "ready" ? rep.body : null },
     vipUrl: process.env.VIP_CHECKOUT_URL || null,
+    offer: offerFor(a.created_at),
   });
 });
 const REPORT_HTML = () => readFileSync("public/report.html", "utf8");

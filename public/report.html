@@ -81,6 +81,13 @@ em{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing:-.0
 .vip ul{position:relative;list-style:none;margin:0 0 24px;padding:0;display:grid;gap:10px}
 .vip li{display:grid;grid-template-columns:26px 1fr;gap:10px}
 .vip li::before{content:"✦";color:var(--butter);font-size:18px;line-height:1.3}
+.vprice{position:relative;display:flex;gap:12px;align-items:baseline;margin:6px 0}.vprice b{font-size:54px;font-weight:600;letter-spacing:-.03em;line-height:1}.vprice s{font-size:24px;opacity:.55}
+.vcd{position:relative;margin:0 0 18px!important;font-weight:600}.vcd b{font-variant-numeric:tabular-nums;background:var(--butter);color:var(--ink);border-radius:8px;padding:2px 8px}
+.tgrid{position:relative;display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin:8px 0 24px}
+.tgrid figure{margin:0;background:rgba(251,247,240,.1);border:1.5px solid rgba(251,247,240,.25);border-radius:18px;padding:14px;display:grid;grid-template-columns:48px 1fr;gap:10px}
+.tgrid img{width:48px;height:48px;border-radius:50%;object-fit:cover;border:2px solid var(--white)}
+.tgrid blockquote{margin:0;font-size:15px;line-height:1.4;font-weight:500}.tgrid cite{display:block;font-style:normal;font-size:12.5px;opacity:.7;margin-top:5px;font-weight:400}
+@media(max-width:640px){.tgrid{grid-template-columns:1fr}}
 .err{text-align:center;padding:90px 18px;font-size:18px}
 .err .btn{margin-top:18px}
 footer{border-top:1.5px solid rgba(25,21,34,.12);padding:20px max(5vw,18px);font-size:13px;opacity:.7;display:flex;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -145,13 +152,22 @@ function render(d){
         <div class="deeper">${c.photo?`<img src="${esc(c.photo)}" alt="" style="width:34px;height:34px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)">`:''}<span>Go deeper at the Summit: <b>${esc(String(c.session).split(' · ')[0])}</b> with ${esc(c.speaker||'')}</span>${c.clipUrl?`<a class="clip" href="${esc(c.clipUrl)}" target="_blank" rel="noopener"><i></i>Watch the speaker, 45 sec</a>`:''}</div>
       </article>`}).join('')}</div>`
     :`<div class="wait"><div class="spin"></div><p><b>Writing your full report...</b><br>About 30 seconds. You can stay here, or find it in your inbox.</p></div><div class="list" style="padding-top:10px"><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>`}
-    ${ready&&d.vipUrl?`<section class="vip"><div class="grain"></div><span class="tag">VIP</span><h2>${VIP.headline}</h2><p>${esc(VIP.body)}</p>
+    ${ready&&d.offer?`<section class="vip" id="offer"><div class="grain"></div><span class="tag">${d.offer.active?'One-time offer':'The 7-Figure Creator'}</span>
+      <h2>Turn followers into revenue. <em>For life.</em></h2>
+      <p>${esc(d.offer.teacher)}'s <b>${esc(d.offer.product)}</b>: lifetime access, one payment.</p>
+      <div class="vprice"><b>$${d.offer.price}</b>${d.offer.active?`<s>$${d.offer.fullPrice}</s>`:''}</div>
+      ${d.offer.active?`<p class="vcd">Your price ends in <b data-cd="${d.offer.deadline}">--:--:--</b></p>`:''}
+      <div class="tgrid">${d.offer.testimonials.map(t=>`<figure><img src="${esc(t.photo)}" alt=""><blockquote>“${esc(t.quote)}”<cite>${esc(t.name)} · ${esc(t.role)}</cite></blockquote></figure>`).join('')}</div>
+      <a class="btn" id="offerbtn" href="${esc(d.offer.url)}" target="_top">Get lifetime access · $${d.offer.price}</a></section>`
+    :ready&&d.vipUrl?`<section class="vip"><div class="grain"></div><span class="tag">VIP</span><h2>${VIP.headline}</h2><p>${esc(VIP.body)}</p>
       <ul>${VIP.points.map(p=>`<li><span>${esc(p)}</span></li>`).join('')}</ul>
       <a class="btn" id="vipbtn" href="${esc(d.vipUrl)}">${esc(VIP.button)}</a></section>`:''}
   </div>`;
   if(ready){
     for(const b of document.querySelectorAll('[data-copy]'))b.onclick=async()=>{try{await navigator.clipboard.writeText(fx[b.dataset.copy].paste);b.textContent='Copied ✓';ev('paste_copied',{check:b.dataset.copy})}catch(e){}};
     $('#vipbtn')?.addEventListener('click',()=>ev('vip_clicked',{from:'report'}));
+    $('#offerbtn')?.addEventListener('click',()=>ev('vip_clicked',{from:'report',offer:'7fc',price:d.offer.price}));
+    const cd=document.querySelector('[data-cd]');if(cd){const tick=()=>{const ms=+cd.dataset.cd-Date.now();if(ms<=0){document.querySelector('#offer')?.remove();return}const h=Math.floor(ms/3.6e6),m=Math.floor(ms%3.6e6/6e4),x=Math.floor(ms%6e4/1e3);cd.textContent=`${h}:${String(m).padStart(2,'0')}:${String(x).padStart(2,'0')}`};tick();clearInterval(window.__cd);window.__cd=setInterval(tick,1000)}
     if(!viewed){viewed=true;ev('report_viewed')}
   }
 }

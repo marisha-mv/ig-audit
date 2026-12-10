@@ -105,7 +105,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .shead{position:absolute;top:28px;left:18px;right:12px;z-index:9;display:flex;justify-content:space-between;align-items:center}
 .shead img{height:15px}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:22px;line-height:1;color:inherit}
-.scr{position:absolute;inset:0;padding:84px 26px 30px;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+.scr{position:absolute;inset:0;padding:84px 26px 30px;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;-webkit-mask-image:linear-gradient(to bottom,transparent 0,transparent 62px,#000 86px);mask-image:linear-gradient(to bottom,transparent 0,transparent 62px,#000 86px);opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
 .scr.on{opacity:1;pointer-events:auto}
 .scr>*{position:relative;z-index:1}
 .scr .k{font-weight:600;font-size:15px;margin-bottom:12px;opacity:.75}
@@ -182,6 +182,17 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .card{width:min(250px,64vw);aspect-ratio:9/16;margin:6px auto 0;border:var(--line);border-radius:22px;box-shadow:var(--pop);overflow:hidden;background:var(--coral)}
 .card img{width:100%;height:100%;display:block}
 .acts{display:grid;gap:10px;margin-top:20px}
+/* offer */
+.offer{margin-top:22px;background:var(--white);border:var(--line);border-radius:24px;padding:18px;box-shadow:var(--pop);display:grid;gap:10px;color:var(--ink)}
+.otag{justify-self:start;background:var(--coral);border:2px solid var(--ink);border-radius:999px;padding:3px 10px;font-weight:700;font-size:12px;transform:rotate(-2deg)}
+.offer h3{font-weight:500;font-size:26px;line-height:1.02;letter-spacing:-.03em;margin:0}
+.osub{margin:0;font-size:14.5px}
+.oprice{display:flex;align-items:baseline;gap:10px}.oprice b{font-size:40px;font-weight:600;letter-spacing:-.03em;line-height:1}.oprice s{font-size:20px;opacity:.5}.oprice span{font-size:13px;opacity:.65}
+.ocd{font-size:14px;font-weight:600}.ocd b{font-variant-numeric:tabular-nums;background:var(--ink);color:var(--butter);border-radius:8px;padding:2px 8px;margin-left:4px}
+.oq{display:grid;grid-template-columns:52px 1fr;gap:10px;margin:4px 0 0;align-items:start;transition:opacity .25s}.oq.fade{opacity:0}
+.oq img{width:52px;height:52px;border-radius:50%;object-fit:cover;border:2px solid var(--ink)}
+.oq blockquote{margin:0;font-size:14.5px;line-height:1.4;font-weight:500}.oq cite{display:block;font-style:normal;font-size:12px;opacity:.65;margin-top:4px;font-weight:400}
+.obtn{width:100%}
 /* checks accordion */
 .acc{border-radius:16px;background:rgba(251,247,240,.1);border:1.5px solid rgba(251,247,240,.2);overflow:hidden}
 .acc summary{list-style:none;display:grid;grid-template-columns:minmax(0,1fr) auto 14px;gap:10px;align-items:center;padding:11px 14px;font-weight:500;font-size:15px;cursor:pointer}
@@ -471,7 +482,7 @@ function resultsReady(){
           el.querySelector('#gatebtn').disabled=true;
           try{const r=await fetch('/api/register',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({email:v,auditId:last.auditId,sid,ref})});const d=await r.json();
             if(!r.ok){g.textContent=d.error||'Please try again.';return}
-            showDone(handle);
+            showDone(handle,d.offer);
           }catch(_){g.textContent='Please try again.'}finally{el.querySelector('#gatebtn').disabled=false}};
         el.querySelector('#again').onclick=e=>{e.stopPropagation();closeStory();$('#handle').value='';$('#handle').focus()};
       }},
@@ -481,7 +492,7 @@ function resultsReady(){
   setTimeout(()=>go(1),350);
 }
 // Final screen after the email: a clear "done" moment and one obvious next step.
-function showDone(handle){
+function showDone(handle,offer){
   const url='/report/'+encodeURIComponent(last.auditId)+(ref?'?ref='+encodeURIComponent(ref):'');
   const shareIdx=S.findIndex(x=>x.share);
   S.push({bg:'bg-butter',lock:true,html:`
@@ -492,15 +503,39 @@ function showDone(handle){
       <a class="btn" id="openReport" href="${url}">Open my full report →</a>
       ${shareIdx>=0?'<button class="btn light" id="shareAgain" type="button">Share my score</button>':''}
     </div>
+    ${offer?offerCard(offer):''}
     <button class="again in" id="again2" type="button" style="margin-top:20px">Rate another account</button>`,
     mount(el){
       el.querySelector('#shareAgain')?.addEventListener('click',e=>{e.stopPropagation();go(shareIdx)});
+      if(offer)startOffer(el,offer);
       el.querySelector('#again2').onclick=e=>{e.stopPropagation();closeStory();$('#handle').value='';$('#handle').focus()};
     }});
   S.forEach(x=>x.lock=false);S[S.length-1].lock=true; // the email is in, so unlock the earlier screens
   build();go(S.length-1);
 }
 document.addEventListener('toggle',e=>{const d=e.target;if(!(d instanceof HTMLDetailsElement)||!d.open||!d.classList.contains('acc'))return;d.closest('.board')?.querySelectorAll('details.acc[open]').forEach(x=>{if(x!==d)x.open=false})},true);
+// ---------- the one paid offer: The 7-Figure Creator ----------
+function offerCard(o){
+  const t=o.testimonials[0];
+  return `<div class="offer in">
+    <span class="otag">${o.active?'One-time offer':'The 7-Figure Creator'}</span>
+    <h3>Turn followers into revenue. <em>For life.</em></h3>
+    <p class="osub">${esc(o.teacher)}'s <b>${esc(o.product)}</b>: lifetime access.</p>
+    <div class="oprice"><b>$${o.price}</b>${o.active?`<s>$${o.fullPrice}</s>`:''}<span>one payment</span></div>
+    ${o.active?`<div class="ocd">Ends in <b data-cd="${o.deadline}">--:--:--</b></div>`:''}
+    <figure class="oq" data-tq="0"><img src="${esc(t.photo)}" alt=""><blockquote>“${esc(t.quote)}”<cite>${esc(t.name)} · ${esc(t.role)}</cite></blockquote></figure>
+    <a class="btn obtn" href="${esc(o.url)}" target="_top" data-offer>Get lifetime access · $${o.price}</a>
+  </div>`;
+}
+function startOffer(el,o){
+  const cd=el.querySelector('[data-cd]');let tq=0;
+  const tick=()=>{if(!cd)return;const ms=+cd.dataset.cd-Date.now();if(ms<=0){el.querySelector('.offer')?.remove();return}
+    const h=Math.floor(ms/3.6e6),m=Math.floor(ms%3.6e6/6e4),s2=Math.floor(ms%6e4/1e3);cd.textContent=`${h}:${String(m).padStart(2,'0')}:${String(s2).padStart(2,'0')}`};
+  tick();const t1=setInterval(tick,1000);
+  const fig=el.querySelector('.oq');const t2=setInterval(()=>{if(!document.body.contains(fig)){clearInterval(t1);clearInterval(t2);return}
+    tq=(tq+1)%o.testimonials.length;const t=o.testimonials[tq];fig.classList.add('fade');setTimeout(()=>{fig.querySelector('img').src=t.photo;fig.querySelector('blockquote').innerHTML=`“${esc(t.quote)}”<cite>${esc(t.name)} · ${esc(t.role)}</cite>`;fig.classList.remove('fade')},250)},4500);
+  el.querySelector('[data-offer]')?.addEventListener('click',e=>{e.stopPropagation();ev('vip_clicked',{offer:'7fc',price:o.price})});
+}
 function profileCard(p,worstId){
   if(!p)return shotUrl?`<div class="ph"><img class="shotimg" src="${esc(shotUrl)}" alt="Your profile"></div>`:'';
   const elFor={name:'name',bio:'bio',link:'link',highlights:'grid',grid:'grid',hooks:'grid',cta:'grid',proof:'grid'}[worstId]||'bio';
