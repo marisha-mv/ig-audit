@@ -55,9 +55,10 @@ export function funnel(sinceMs = 30 * DAY) {
   const registered = count("registered"), shared = count("share_clicked"), vip = count("vip_purchased");
   const bySource = db.prepare("SELECT json_extract(props,'$.source') s, COUNT(*) c FROM events WHERE name='data_source' AND created_at > ? GROUP BY s").all(since);
   const failReasons = db.prepare("SELECT json_extract(props,'$.reason') r, COUNT(*) c FROM events WHERE name='audit_failed' AND created_at > ? GROUP BY r").all(since);
+  const lookupFallbacks = db.prepare("SELECT json_extract(props,'$.handle') handle, json_extract(props,'$.reason') reason, json_extract(props,'$.detail') detail, created_at FROM events WHERE name='lookup_fallback' AND created_at > ? ORDER BY id DESC LIMIT 20").all(since);
   const pct = (a: number, b: number) => (b ? Math.round((a / b) * 1000) / 10 : null);
   return {
-    started, completed, failed, registered, shared, vip, bySource, failReasons,
+    started, completed, failed, registered, shared, vip, bySource, failReasons, lookupFallbacks,
     completionRate: pct(completed, started), registrationRate: pct(registered, completed), shareRate: pct(shared, completed),
   };
 }
