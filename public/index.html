@@ -255,6 +255,8 @@ const ev=(name,props)=>fetch('/api/event',{method:'POST',headers:{'content-type'
 const SHORT={bio:'Your bio',name:'Your name field',link:'Your link',highlights:'Your highlights',grid:'Your grid',hooks:'Your hooks',cta:'Your calls to action',proof:'Your proof'};
 const DARK=new Set(['bg-blue','bg-ink']);
 const fmt=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'K':String(n);
+// Public link people share: the mindvalley.com page, not the app host the page frames.
+const shareUrl=()=>cfg.shareUrl||(location.origin+location.pathname);
 const col=s=>s==null?'#bdb6c9':s>=7?'var(--ok)':s>=4?'var(--mid)':'var(--bad)';
 let mode='kind',last=null,cfg={checks:[]},fallbackOn=false,continued=false,shotUrl=null,files={},handleNow='',profileNow=null,guess=null;
 fetch('/api/config').then(r=>r.json()).then(c=>{cfg=c;if(!c.lookupEnabled)showFallback("Add a few screenshots of your profile and we'll rate those.")}).catch(()=>{});
@@ -457,14 +459,14 @@ async function makeCard(sc,headline,handle,p){
   // sticker
   x.save();x.translate(90,1560);x.rotate(-0.04);x.fillStyle='#191522';roundRect(x,10,10,640,140,70);x.fill();x.fillStyle='#EFF6B1';roundRect(x,0,0,640,140,70);x.fill();x.lineWidth=6;x.stroke();
   x.fillStyle='#191522';x.font='700 54px "DM Sans"';x.fillText("What's yours? →",50,90);x.restore();
-  x.font='500 40px "DM Sans"';x.fillStyle='#191522';x.fillText((location.host||'mindvalley.com')+location.pathname.replace(/\/$/,''),90,1800);
+  x.font='500 40px "DM Sans"';x.fillStyle='#191522';x.fillText(shareUrl().replace(/^https?:\/\/(www\.)?/,''),90,1800);
   cardBlob=await new Promise(r=>c.toBlob(r,'image/png'));
   return URL.createObjectURL(cardBlob);
 }
 function roundRect(x,a,b,w,h,r){x.beginPath();x.moveTo(a+r,b);x.arcTo(a+w,b,a+w,b+h,r);x.arcTo(a+w,b+h,a,b+h,r);x.arcTo(a,b+h,a,b,r);x.arcTo(a,b,a+w,b,r);x.closePath()}
 async function shareCard(){
   ev('share_clicked',{method:'story_card'});
-  const text=`My Instagram scored ${Math.round(+last.result.score)}/100 on the Mindvalley audit. What's yours? ${location.origin}${location.pathname}`;
+  const text=`My Instagram scored ${Math.round(+last.result.score)}/100 on the Mindvalley audit. What's yours? ${shareUrl()}`;
   try{const f=new File([cardBlob],'my-instagram-score.png',{type:'image/png'});
     if(navigator.canShare?.({files:[f]})){await navigator.share({files:[f],text});return}}catch(e){if(e?.name==='AbortError')return}
   saveCard();try{await navigator.clipboard.writeText(text)}catch(_){}

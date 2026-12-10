@@ -45,7 +45,7 @@ const FRIENDLY: Record<string, string> = {
 };
 
 // ---- API -------------------------------------------------------------------
-app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })) }));
+app.get("/api/config", (c) => c.json({ lookupEnabled: lookupConfigured(), vipUrl: process.env.VIP_CHECKOUT_URL || null, summitUrl: process.env.SUMMIT_URL || null, shareUrl: process.env.SHARE_URL || null, checks: CHECKS.map(({ id, name, session, clipUrl }) => ({ id, name, session, clipUrl })) }));
 
 // Step 0: fast profile lookup, so the page can show their real profile while the audit runs.
 app.post("/api/lookup", async (c) => {
