@@ -255,6 +255,7 @@ const ref=(qs.get('ref')||store.get('ref')||'').slice(0,80);if(ref)store.set('re
 let sid=store.get('sid');if(!sid){sid=(crypto.randomUUID?.()||String(Math.random()).slice(2));store.set('sid',sid)}
 const ev=(name,props)=>fetch('/api/event',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({name,props,sid,ref,auditId:last?.auditId})}).catch(()=>{});
 const SHORT={bio:'Your bio',name:'Your name field',link:'Your link',highlights:'Your highlights',grid:'Your grid',hooks:'Your hooks',cta:'Your calls to action',proof:'Your proof'};
+const PLURAL=new Set(['hooks','highlights','cta']);
 const DARK=new Set(['bg-blue','bg-ink']);
 const fmt=n=>n==null?'–':n>=1e6?(n/1e6).toFixed(1).replace(/\.0$/,'')+'M':n>=1e4?Math.round(n/1e3)+'K':n>=1e3?(n/1e3).toFixed(1).replace(/\.0$/,'')+'K':String(n);
 // Public link people share: the mindvalley.com page, not the app host the page frames.
@@ -383,7 +384,7 @@ function resultsReady(){
       <p class="s in">${esc(R.summary)}</p>`},
     best&&best.score>=6?{bg:'bg-butter',html:`
       <div class="k in">First, the good news</div>
-      <h2 class="in">${esc(SHORT[best.id])} <em>already work.</em></h2>
+      <h2 class="in">${esc(SHORT[best.id])} <em>already ${PLURAL.has(best.id)?'work':'works'}.</em></h2>
       <div class="in"><span class="chk"><b style="background:${col(best.score)}">${best.score}</b>out of 10</span></div>
       <p class="quote in">${esc(best.verdict)}</p>`}:null,
     {bg:'bg-ink',html:`
