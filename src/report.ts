@@ -13,9 +13,9 @@ function buildReportPrompt(a: any, profile: any) {
     ? "Tone: keep the playful roast voice from their audit, but every point must be a usable fix. Tease the account, never the person."
     : "Tone: honest but kind, like a good coach. Plain everyday words, no jargon.";
   const data = profile
-    ? `Profile data: name field "${profile.name}", bio "${profile.biography}", link "${profile.website || "none"}", ${profile.followers} followers, engagement ${(profile.metrics.engagementRate * 100).toFixed(2)}%, ${profile.metrics.postsPerWeek.toFixed(1)} posts/week.
+    ? `Profile data: name field "${profile.name}", bio "${profile.biography}", link "${profile.website || "none"}", ${profile.followers} followers, engagement ${profile.metrics.engagementReliable === false ? "NOT AVAILABLE (posts too new; do not mention engagement)" : `${(profile.metrics.engagementRate * 100).toFixed(2)}% (big accounts naturally run lower; judge against size)`}, ${profile.metrics.postsPerWeek.toFixed(1)} posts/week.
 Recent captions:
-${profile.posts.slice(0, 8).map((p: any, i: number) => `  ${i + 1}. [${p.likes} likes, ${p.comments} comments] ${p.caption.replace(/\s+/g, " ").slice(0, 300)}`).join("\n")}`
+${profile.posts.slice(0, 8).map((p: any, i: number) => `  ${i + 1}. [${profile.metrics.engagementReliable === false ? "new post" : `${p.likes} likes, ${p.comments} comments`}] ${p.caption.replace(/\s+/g, " ").slice(0, 300)}`).join("\n")}`
     : "Profile data: screenshots only (attached).";
   return `You wrote a free Instagram audit for @${a.handle || "this account"} (what they do: ${a.niche || "not given"}). They have now registered for the Mindvalley Social Media Summit, and this is their FULL report: a fix for every check.
 ${data}
@@ -29,7 +29,7 @@ ${CHECKS.map((c) => `- ${c.id}: ${c.name}. Good = ${c.good}`).join("\n")}
 For each check give:
 - "problem": 1 sentence, what's wrong now, quoting their real words.
 - "steps": 2–3 short, concrete steps they can do this week.
-- "paste": something ready to paste or use, written for THEM (a bio, a name field, a link-page headline, highlight names, 3 rewritten hooks from their own captions, a CTA line, 3 content pillars, a proof-post template). Use [brackets] for facts only they know. Never invent clients, numbers or credentials. null if nothing fits.
+- "paste": something ready to paste or use, written for THEM (a bio, a name field, a link-page headline, highlight names, 3 rewritten hooks from their own captions, a CTA line, 3 content pillars, a proof-post template). Use [brackets] for facts only they know. Never invent clients, numbers or credentials. null if nothing fits. Never state, round up or exaggerate a number that isn't in the data above, including in jokes.
 - "pasteLabel": 2–4 words naming what "paste" is, e.g. "Your new bio". null if paste is null.
 If a check scored null (we couldn't see it), make "problem" say what to screenshot and still give general steps.
 For the check already fixed for free (${a.result.fix?.id}), go one step further than the free fix rather than repeating it.
