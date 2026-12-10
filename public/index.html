@@ -93,7 +93,9 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .story{position:fixed;inset:0;z-index:20;display:grid;place-items:center;background:var(--ink);transition:background .6s var(--ease)}
 .story .dots{inset:0;color:rgba(251,247,240,.5);opacity:.08}
 .stage{position:relative;width:min(440px,100vw);height:min(880px,100dvh);border-radius:34px;overflow:hidden;border:var(--line);box-shadow:10px 10px 0 rgba(0,0,0,.35)}
-@media(max-width:520px),(max-height:700px){.stage{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}}
+@media(max-width:520px){.stage{width:100vw;height:100dvh;border-radius:0;border:0;box-shadow:none}}
+/* wide but short windows (laptops, embedded frames): keep the card, use the full height */
+@media(min-width:521px) and (max-height:900px){.stage{height:calc(100dvh - 24px);width:min(440px,calc((100dvh - 24px)*.56),100vw);min-width:340px;border-radius:26px}}
 .bars{position:absolute;top:14px;left:14px;right:14px;z-index:9;display:flex;gap:4px}
 .bars i{flex:1;height:3px;border-radius:3px;background:rgba(25,21,34,.18);overflow:hidden}
 .bars i b{display:block;height:100%;width:0;background:currentColor}
@@ -101,7 +103,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 .shead{position:absolute;top:28px;left:18px;right:12px;z-index:9;display:flex;justify-content:space-between;align-items:center}
 .shead img{height:15px}
 .x{width:36px;height:36px;border-radius:50%;border:0;background:transparent;font-size:22px;line-height:1;color:inherit}
-.scr{position:absolute;inset:0;padding:84px 26px 30px;display:flex;flex-direction:column;justify-content:center;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
+.scr{position:absolute;inset:0;padding:84px 26px 30px;display:flex;flex-direction:column;justify-content:safe center;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;opacity:0;pointer-events:none;transition:opacity .45s var(--ease)}
 .scr.on{opacity:1;pointer-events:auto}
 .scr>*{position:relative;z-index:1}
 .scr .k{font-weight:600;font-size:15px;margin-bottom:12px;opacity:.75}
@@ -112,7 +114,7 @@ em,.it{font-family:var(--serif);font-style:italic;font-weight:400;letter-spacing
 @keyframes rise{from{opacity:0;transform:translateY(22px)}}
 .tapl,.tapr{position:absolute;top:70px;bottom:0;z-index:0;width:35%}.tapl{left:0}.tapr{right:0;width:65%}
 .nav{position:absolute;top:50%;z-index:25;width:50px;height:50px;border-radius:50%;border:var(--line);background:var(--white);box-shadow:var(--pop-sm);font-size:20px;font-weight:700;display:grid;place-items:center}
-.nav.p{left:calc(50% - 300px)}.nav.n{right:calc(50% - 300px)}
+.nav.p{right:calc(50% + max(170px,min(220px,(100dvh - 24px)*.28)) + 18px)}.nav.n{left:calc(50% + max(170px,min(220px,(100dvh - 24px)*.28)) + 18px)}
 @media(max-width:700px){.nav{display:none}}
 .hint{position:absolute;bottom:18px;left:0;right:0;text-align:center;font-size:13px;opacity:.6;z-index:2}
 /* backgrounds */
