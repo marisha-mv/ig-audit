@@ -330,6 +330,9 @@ $('#form').addEventListener('submit',async e=>{
     if(!fallbackOn){
       const lr=await fetch('/api/lookup',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({handle,sid,ref})});const ld=await lr.json();
       if(!lr.ok){busy(false);msg(ld.error||'Please try again.',1);return}
+      if(ld.needScreenshots&&ld.reason==='not_found_or_personal'){busy(false);
+        msg(`We couldn't find @${handle}. Check the spelling (dots and underscores count, e.g. jane.doe). Private or personal account? Tap "Private account?" to use screenshots.`,1);
+        $('#handle').focus();$('#handle').select();return}
       if(ld.needScreenshots){continued=true;busy(false);showFallback(ld.message);return}
       profileNow=ld.profile;openStory();
       r=await fetch('/api/audit',{method:'POST',headers:{'content-type':'application/json'},body:JSON.stringify({handle,niche,tone:mode,ref,sid})});d=await r.json();

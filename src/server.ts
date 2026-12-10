@@ -59,7 +59,7 @@ app.post("/api/lookup", async (c) => {
     if (!lk.ok) {
       track("lookup_fallback", { sid: clip(b.sid, 64), ref: clip(b.ref, 80) || null, props: { handle, reason: lk.reason, detail: lk.detail, step: "lookup" } });
       console.log(JSON.stringify({ evt: "lookup_fallback", handle, reason: lk.reason, detail: lk.detail }));
-      return c.json({ needScreenshots: true, message: FRIENDLY[lk.reason] || FRIENDLY.error });
+      return c.json({ needScreenshots: true, reason: lk.reason, message: FRIENDLY[lk.reason] || FRIENDLY.error });
     }
     profile = lk.profile;
     cacheLookup(handle, profile);
