@@ -86,6 +86,16 @@ async function callGemini(prompt: string, images: Image[]): Promise<string> {
 
 export async function callClaude(prompt: string, images: Image[]): Promise<string> {
   if (PROVIDER === "gemini") return callGemini(prompt, images);
+  // Claude first; if it errors (busy, outage) and a Gemini key exists, finish the audit on Gemini.
+  try { return await callAnthropic(prompt, images); }
+  catch (e) {
+    if (!process.env.GEMINI_API_KEY) throw e;
+    console.log(JSON.stringify({ evt: "model_fallback", from: "anthropic", reason: String((e as any)?.message).slice(0, 160) }));
+    return callGemini(prompt, images);
+  }
+}
+
+async function callAnthropic(prompt: string, images: Image[]): Promise<string> {
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("ANTHROPIC_API_KEY missing"), { reason: "no_model_key" });
   const content: any[] = [];
@@ -97,7 +107,7 @@ export async function callClaude(prompt: string, images: Image[]): Promise<strin
   const res = await fetch("https://api.anthropic.com/v1/messages", {
     method: "POST",
     headers: { "x-api-key": key, "anthropic-version": "2023-06-01", "content-type": "application/json" },
-    body: JSON.stringify({ model: MODEL, max_tokens: 2000, messages: [{ role: "user", content }] }),
+    body: JSON.stringify({ model: MODEL, max_tokens: 6000, messages: [{ role: "user", content }] }),
     signal: AbortSignal.timeout(60_000),
   });
   const body = (await res.json()) as any;
