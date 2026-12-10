@@ -11,8 +11,10 @@
   },
   "dependencies": {
     "@hono/node-server": "^1.13.7",
+    "@types/pg": "^8.23.1",
     "better-sqlite3": "^11.8.0",
     "hono": "^4.6.16",
+    "pg": "^8.23.1",
     "tsx": "^4.19.2"
   },
   "devDependencies": {

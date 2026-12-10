@@ -60,12 +60,12 @@ const running = new Set<string>();
 
 // Idempotent; safe to call on every registration / page view.
 export async function generateReport(auditId: string): Promise<void> {
-  const existing = getReport(auditId);
+  const existing = await getReport(auditId);
   if (existing?.status === "ready" || running.has(auditId)) return;
-  const a = getAudit(auditId);
+  const a = await getAudit(auditId);
   if (!a) return;
   running.add(auditId);
-  setReport(auditId, "pending");
+  await setReport(auditId, "pending");
   try {
     let r: FullReport | null = null;
     if (process.env.AUDIT_FIXTURES === "1") {
@@ -73,17 +73,17 @@ export async function generateReport(auditId: string): Promise<void> {
     }
     if (!r && process.env.MOCK_AI === "1") r = mockReport(a);
     if (!r) {
-      const inputs = getInputs(auditId);
+      const inputs = await getInputs(auditId);
       const prompt = buildReportPrompt(a, inputs?.profile);
       const images: Image[] = inputs?.images || [];
       r = validateReport(await callClaude(prompt, images));
       if (!r) r = validateReport(await callClaude(prompt + "\n\nReturn ONLY the JSON object in the required shape.", images));
     }
     if (!r) throw new Error("invalid report JSON after retry");
-    setReport(auditId, "ready", r);
-    deleteInputs(auditId);
+    await setReport(auditId, "ready", r);
+    await deleteInputs(auditId);
   } catch (e: any) {
-    setReport(auditId, "failed", undefined, String(e?.message).slice(0, 300));
+    await setReport(auditId, "failed", undefined, String(e?.message).slice(0, 300)).catch(() => {});
   } finally {
     running.delete(auditId);
   }
