@@ -37,6 +37,9 @@ export interface Metrics {
   avgComments: number;
   engagementRate: number; // fraction, (likes+comments)/followers per post
   postsPerWeek: number;
+  postsPerWeekIsMinimum: boolean; // all fetched posts fall inside one week, so the true pace is higher
+  maturePosts: number; // posts used for engagement (older than 48h)
+  engagementReliable: boolean; // false when nearly every recent post is under 2 days old
   best: { permalink: string; interactions: number; caption: string } | null;
   worst: { permalink: string; interactions: number; caption: string } | null;
 }
@@ -115,17 +118,21 @@ export async function lookupHandle(handle: string): Promise<LookupResult> {
 }
 
 export function computeMetrics(posts: Post[], followers: number): Metrics {
-  if (!posts.length) return { avgLikes: 0, avgComments: 0, engagementRate: 0, postsPerWeek: 0, best: null, worst: null };
-  const avgLikes = posts.reduce((s, p) => s + p.likes, 0) / posts.length;
-  const avgComments = posts.reduce((s, p) => s + p.comments, 0) / posts.length;
+  if (!posts.length) return { avgLikes: 0, avgComments: 0, engagementRate: 0, postsPerWeek: 0, postsPerWeekIsMinimum: false, maturePosts: 0, engagementReliable: false, best: null, worst: null };
+  // Brand-new posts haven't collected likes yet; judge engagement on posts older than 48h when we have enough.
+  const mature = posts.filter((p) => Date.now() - Date.parse(p.timestamp) > 48 * 3.6e6);
+  const base = mature.length >= 3 ? mature : posts;
+  const avgLikes = base.reduce((s, p) => s + p.likes, 0) / base.length;
+  const avgComments = base.reduce((s, p) => s + p.comments, 0) / base.length;
   const engagementRate = followers > 0 ? (avgLikes + avgComments) / followers : 0;
   const times = posts.map((p) => Date.parse(p.timestamp)).filter(Number.isFinite).sort((a, b) => a - b);
   // Span from oldest fetched post to now, so a long silence counts against frequency.
   const weeks = times.length ? Math.max((Date.now() - times[0]) / 6.048e8, 1) : 1;
   const postsPerWeek = times.length / weeks;
-  const ranked = [...posts].sort((a, b) => b.likes + b.comments - (a.likes + a.comments));
+  const postsPerWeekIsMinimum = times.length > 0 && Date.now() - times[0] < 6.048e8;
+  const ranked = [...base].sort((a, b) => b.likes + b.comments - (a.likes + a.comments));
   const pick = (p: Post) => ({ permalink: p.permalink, interactions: p.likes + p.comments, caption: p.caption.slice(0, 140) });
-  return { avgLikes, avgComments, engagementRate, postsPerWeek, best: pick(ranked[0]), worst: pick(ranked[ranked.length - 1]) };
+  return { avgLikes, avgComments, engagementRate, postsPerWeek, postsPerWeekIsMinimum, maturePosts: base.length, engagementReliable: mature.length >= 3, best: pick(ranked[0]), worst: pick(ranked[ranked.length - 1]) };
 }
 
 export function followerBracket(n: number | null | undefined): string {
@@ -163,6 +170,6 @@ export function publicProfile(p: Profile) {
     username: p.username, name: p.name, biography: p.biography, website: p.website,
     followers: p.followers, following: p.following ?? null, mediaCount: p.mediaCount, avatar: proxied(p.avatar ?? null),
     grid: p.posts.slice(0, 9).map((x) => ({ img: proxied(x.mediaType === "VIDEO" ? x.thumbnailUrl : x.mediaUrl), video: x.mediaType === "VIDEO", likes: x.likes, comments: x.comments, caption: x.caption.slice(0, 160) })),
-    metrics: { engagementRate: p.metrics.engagementRate, postsPerWeek: p.metrics.postsPerWeek, avgLikes: p.metrics.avgLikes, avgComments: p.metrics.avgComments },
+    metrics: { engagementReliable: p.metrics.engagementReliable !== false, engagementRate: p.metrics.engagementRate, postsPerWeek: p.metrics.postsPerWeek, postsPerWeekIsMinimum: p.metrics.postsPerWeekIsMinimum, avgLikes: p.metrics.avgLikes, avgComments: p.metrics.avgComments },
   };
 }

@@ -24,16 +24,16 @@ function profileBlock(p: Profile | null) {
   if (!p) return "Profile data: none (screenshots only). Engagement numbers are not available, so don't guess them.";
   const m = p.metrics;
   const caps = p.posts.slice(0, 12).map((x, i) =>
-    `  ${i + 1}. [${x.mediaType}, ${x.timestamp.slice(0, 10)}, ${x.likes} likes, ${x.comments} comments${x.views != null ? `, ${x.views} views` : ""}] ${x.caption.replace(/\s+/g, " ").slice(0, 400) || "(no caption)"}`).join("\n");
+    `  ${i + 1}. [${x.mediaType}, ${x.timestamp.slice(0, 10)}${m.engagementReliable === false ? "" : `, ${x.likes} likes, ${x.comments} comments${x.views != null ? `, ${x.views} views` : ""}`}] ${x.caption.replace(/\s+/g, " ").slice(0, 400) || "(no caption)"}`).join("\n");
   return `Profile data:
   Name field: ${p.name || "(empty)"}
   Bio: ${p.biography || "(empty)"}
   Link: ${p.website || "(none)"}
   Followers: ${p.followers} · Posts: ${p.mediaCount}
-  Avg likes/post: ${m.avgLikes.toFixed(1)} · Avg comments/post: ${m.avgComments.toFixed(1)}
-  Engagement rate: ${(m.engagementRate * 100).toFixed(2)}% · Posting frequency: ${m.postsPerWeek.toFixed(1)} posts/week
-  Best post: ${m.best ? `${m.best.interactions} interactions — "${m.best.caption}"` : "n/a"}
-  Worst post: ${m.worst ? `${m.worst.interactions} interactions — "${m.worst.caption}"` : "n/a"}
+  ${m.engagementReliable === false ? "" : `Avg likes/post: ${m.avgLikes.toFixed(1)} · Avg comments/post: ${m.avgComments.toFixed(1)}`}
+  Engagement rate: ${m.engagementReliable === false ? "NOT AVAILABLE (their recent posts are under 2 days old). Do not mention or judge engagement, likes or reach at all." : `${(m.engagementRate * 100).toFixed(2)}% (likes+comments per post ÷ followers, from ${m.maturePosts} posts older than 2 days; big accounts naturally run lower, so judge it against size)`} · Posting frequency: ${m.postsPerWeekIsMinimum ? `at least ${Math.round(m.postsPerWeek)}` : m.postsPerWeek.toFixed(1)} posts/week
+  ${m.engagementReliable === false ? "" : `Best post: ${m.best ? `${m.best.interactions} interactions — "${m.best.caption}"` : "n/a"}
+  Worst post: ${m.worst ? `${m.worst.interactions} interactions — "${m.worst.caption}"` : "n/a"}`}
   Recent captions:
 ${caps || "  (none)"}
   Story highlights: NOT available from the API. Score "highlights" only if a profile screenshot shows them; otherwise null.`;
@@ -51,7 +51,7 @@ ${TONES[o.tone]}
 Score each of these checks from 0 to 10, using only the data and images given. If you can't judge a check, score null and say what was missing.
 ${CHECKS.map((c) => `- ${c.id}: ${c.name}. Good = ${c.good} Bad = ${c.bad}`).join("\n")}
 
-Rules: quote their real words as evidence. Keep every sentence short. Use the engagement numbers where they back up a point. Pick the ONE check whose fix will help them most and write a free fix with a before (their current text) and an after (a rewrite they can paste today). Never invent facts about them (client numbers, credentials) in the rewrite; use [brackets] for anything they must fill in.
+Rules: quote their real words as evidence. Keep every sentence short. Use the engagement numbers where they back up a point. Pick the ONE check whose fix will help them most and write a free fix with a before (their current text) and an after (a rewrite they can paste today). Never invent facts about them (client numbers, credentials) in the rewrite; use [brackets] for anything they must fill in. Never state, round up or exaggerate a number that isn't in the data above, including in jokes.
 
 Return ONLY JSON:
 {"score": 0-100, "headline": "max 12 words", "summary": "2 sentences",
@@ -59,7 +59,33 @@ Return ONLY JSON:
  "fix": {"id": "", "before": "", "after": "", "why": "1 sentence"}}`;
 }
 
+// Provider switch: AI_PROVIDER=gemini (Mindvalley Gemini key) or anthropic (default).
+// Moving to Mindvalley's Claude later = change AI_PROVIDER + key (or Vertex), nothing else.
+const PROVIDER = (process.env.AI_PROVIDER || "anthropic").toLowerCase();
+const GEMINI_MODEL = process.env.GEMINI_MODEL || "gemini-pro-latest";
+
+async function callGemini(prompt: string, images: Image[]): Promise<string> {
+  const key = process.env.GEMINI_API_KEY;
+  if (!key) throw Object.assign(new Error("GEMINI_API_KEY missing"), { reason: "no_model_key" });
+  const parts: any[] = [];
+  for (const im of images) {
+    if (im.label) parts.push({ text: im.label });
+    parts.push({ inline_data: { mime_type: im.media_type, data: im.data } });
+  }
+  parts.push({ text: prompt });
+  const res = await fetch(`https://generativelanguage.googleapis.com/v1beta/models/${GEMINI_MODEL}:generateContent`, {
+    method: "POST",
+    headers: { "x-goog-api-key": key, "content-type": "application/json" },
+    body: JSON.stringify({ contents: [{ role: "user", parts }], generationConfig: { responseMimeType: "application/json", temperature: 0.7, maxOutputTokens: 12000 } }),
+    signal: AbortSignal.timeout(120_000),
+  });
+  const body = (await res.json()) as any;
+  if (!res.ok) throw Object.assign(new Error(body?.error?.message || `HTTP ${res.status}`), { reason: res.status === 429 || res.status === 503 ? "model_busy" : "model_error" });
+  return (body.candidates?.[0]?.content?.parts || []).filter((x: any) => x.text && !x.thought).map((x: any) => x.text).join("");
+}
+
 export async function callClaude(prompt: string, images: Image[]): Promise<string> {
+  if (PROVIDER === "gemini") return callGemini(prompt, images);
   const key = process.env.ANTHROPIC_API_KEY;
   if (!key) throw Object.assign(new Error("ANTHROPIC_API_KEY missing"), { reason: "no_model_key" });
   const content: any[] = [];
