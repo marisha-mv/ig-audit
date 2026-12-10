@@ -9,7 +9,7 @@ export interface AuditResult {
   score: number;
   headline: string;
   summary: string;
-  checks: { id: CheckId; score: number | null; verdict: string }[];
+  checks: { id: CheckId; score: number | null; verdict: string; why: string }[];
   fix: { id: CheckId; before: string; after: string; why: string };
 }
 
@@ -55,7 +55,7 @@ Rules: quote their real words as evidence. Keep every sentence short. Use the en
 
 Return ONLY JSON:
 {"score": 0-100, "headline": "max 12 words", "summary": "2 sentences",
- "checks": [{"id": "", "score": 0-10 or null, "verdict": "1 sentence with evidence"}],
+ "checks": [{"id": "", "score": 0-10 or null, "verdict": "1 sentence with evidence", "why": "2-3 short sentences: why this helps or hurts turning followers into clients, quoting their profile. Diagnose only: do NOT say how to fix it"}],
  "fix": {"id": "", "before": "", "after": "", "why": "1 sentence"}}`;
 }
 
@@ -120,7 +120,7 @@ export function validate(raw: string): AuditResult | null {
   const checks = CHECK_IDS.map((id) => {
     const c = byId.get(id);
     const s = c?.score == null || c?.score === "null" ? null : Math.max(0, Math.min(10, Math.round(Number(c.score))));
-    return { id, score: Number.isFinite(s as number) ? (s as number) : null, verdict: String(c?.verdict || "We couldn't judge this one from what we had.") };
+    return { id, score: Number.isFinite(s as number) ? (s as number) : null, verdict: String(c?.verdict || "We couldn't judge this one from what we had."), why: String(c?.why || "") };
   });
   if (!CHECK_IDS.includes(d.fix?.id) || !d.fix?.after) return null;
   return {
@@ -169,14 +169,14 @@ function mock(handle: string): AuditResult {
     headline: "[SAMPLE] Your bio talks about you, not who you help",
     summary: "[SAMPLE DATA — MOCK_AI is on] Your posts get decent likes but nobody knows what to buy. A clearer bio and one free offer would turn more visits into leads.",
     checks: [
-      { id: "bio", score: 3, verdict: "Sample verdict for bio." },
-      { id: "name", score: 5, verdict: "Sample verdict for name." },
-      { id: "link", score: 2, verdict: "Sample verdict for link." },
-      { id: "highlights", score: null, verdict: "We couldn't see your highlights. Add a profile screenshot to score this." },
-      { id: "grid", score: 7, verdict: "Sample verdict for grid." },
-      { id: "hooks", score: 6, verdict: "Sample verdict for hooks." },
-      { id: "cta", score: 4, verdict: "Sample verdict for cta." },
-      { id: "proof", score: 8, verdict: "Sample verdict for proof." },
+      { id: "bio", score: 3, verdict: "Sample verdict for bio." , why: "Sample diagnosis." },
+      { id: "name", score: 5, verdict: "Sample verdict for name." , why: "Sample diagnosis." },
+      { id: "link", score: 2, verdict: "Sample verdict for link." , why: "Sample diagnosis." },
+      { id: "highlights", score: null, verdict: "We couldn't see your highlights. Add a profile screenshot to score this.", why: "" },
+      { id: "grid", score: 7, verdict: "Sample verdict for grid." , why: "Sample diagnosis." },
+      { id: "hooks", score: 6, verdict: "Sample verdict for hooks." , why: "Sample diagnosis." },
+      { id: "cta", score: 4, verdict: "Sample verdict for cta." , why: "Sample diagnosis." },
+      { id: "proof", score: 8, verdict: "Sample verdict for proof." , why: "Sample diagnosis." },
     ],
     fix: { id: "bio", before: "Dreamer. Believer. Coffee lover ☕", after: "I help [who] get [result] in [time]. Free guide below 👇", why: "Sample." },
   };
