@@ -295,9 +295,9 @@ $('#form').addEventListener('submit',async e=>{
       r=await fetch('/api/audit/screenshots',{method:'POST',body:fd});d=await r.json();
     }
     busy(false);
-    if(!r.ok||d.error){closeStory();msg(d.error||'Something went wrong. Please try again.',1);return}
+    if(!r.ok||d.error){failStory(d.error);return}
     last=d;if(d.profile)profileNow=d.profile;resultsReady();
-  }catch(err){busy(false);closeStory();msg('Something went wrong. Check your connection and try again.',1)}
+  }catch(err){busy(false);if(!$('#story').hidden)failStory('Check your connection and try again.');else msg('Something went wrong. Check your connection and try again.',1)}
 });
 
 /* ---------- story engine ---------- */
@@ -305,6 +305,16 @@ let S=[],cur=0,ready=false;
 function openStory(){
   $('#story').hidden=false;document.body.style.overflow='hidden';ready=false;guess=null;
   S=[scanScreen()];build();go(0);
+}
+function failStory(why){
+  clearInterval(tickT);ready=true;
+  S=[{bg:'bg-coral',html:`
+    <div class="k in">Hmm.</div>
+    <h2 class="in">We couldn't finish <em>your audit</em> just now.</h2>
+    <p class="s in">${esc(why||'Something went wrong on our side.')} Your profile is fine. It's us.</p>
+    <div class="in" style="margin-top:24px;display:grid;gap:10px"><button class="btn light" id="retry" type="button">Try again</button></div>`,
+    mount(el){el.querySelector('#retry').onclick=e=>{e.stopPropagation();closeStory();$('#form').requestSubmit()}}}];
+  build();go(0);
 }
 function closeStory(){$('#story').hidden=true;document.body.style.overflow='';clearInterval(tickT)}
 function build(){
