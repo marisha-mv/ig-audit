@@ -435,7 +435,7 @@ function resultsReady(){
       <div class="faces in">${[...new Map(checks.map(c=>[c.speaker,c.photo])).values()].slice(0,6).map(u=>`<img src="${esc(u)}" alt="">`).join('')}</div>`},
     {bg:'bg-paper',html:`
       <div class="k in">Mindvalley Social Media Summit · January</div>
-      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">Your fixes, <em>taught live.</em></h2>
+      <h2 class="in" style="font-size:clamp(30px,8.5vw,40px)">${scored.filter(r=>r.id!==fx.id).slice(0,3).every(r=>r.score>=7)?'Good isn\'t viral. <em>Your next level, taught live.</em>':'Your fixes, <em>taught live.</em>'}</h2>
       <div class="match in">${scored.filter(r=>r.id!==fx.id).slice(0,3).map(r=>`<div class="mrow"><img src="${esc(r.photo)}" alt="${esc(r.speaker)}"><div><div class="lk1">${esc(SHORT[r.id])} <i style="background:${col(r.score)}">${r.score}/10</i></div><div class="ses">${esc(String(r.session).split(' · ')[0])}</div><div class="by">${esc(r.speaker)} · ${esc(r.cred)}</div></div></div>`).join('')}</div>
       <div class="facts in"><span>9 speakers</span><span>3 days</span><span>Live online</span><span>Free</span></div>`},
     {bg:'bg-ink',lock:true,html:`
